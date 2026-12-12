@@ -3973,6 +3973,16 @@ document.getElementById("themeBtn").onclick=()=>{
 };
 try{ const th=localStorage.getItem(KEY+"-theme"); if(th) document.documentElement.dataset.theme=th; }catch(e){}
 
+/* Son des vidéos : une seule source sonore à la fois */
+document.addEventListener("play", e=>{
+  const m=e.target; if(!m || m.tagName!=="VIDEO") return;
+  try{ stopSpeech(); setTts && setTts("idle"); }catch(err){}
+  m.muted=false; m.volume=1;
+  document.querySelectorAll("video,audio").forEach(o=>{ if(o!==m && !o.paused){ try{ o.pause(); }catch(err){} } });
+}, true);
+const _speakTextOrig = speakText;
+speakText = async function(t){ document.querySelectorAll("video").forEach(v=>{ if(!v.paused){ try{ v.pause(); }catch(err){} } }); return _speakTextOrig(t); };
+
 boot();
 </script>
 </body>
