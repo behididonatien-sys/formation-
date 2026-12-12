@@ -3987,9 +3987,12 @@ function narr7Attach(v){
   if(v._narr) return; v._narr=true;
   let cur=-1, speaking=false, autoPaused=false, voice=null, ready=false;
   const idxAt=t=>{ let k=0; NARR7.forEach((x,i)=>{ if(t>=x.t-0.05) k=i; }); return k; };
-  async function prep(){ if(ready) return; ready=true; try{ await voicesReady(); voice=pickVoice("fr"); }catch(e){} }
+  let noFr=false;
+  async function prep(){ if(ready) return; ready=true; try{ await voicesReady(); voice=pickVoice("fr"); }catch(e){}
+    if(!voice || !/^fr/i.test(voice.lang||"")){ noFr=true; const d=(v.closest("figure")||document).querySelector(".v7txt"); if(d) d.open=true;
+      try{ toast("Pas de voix française sur cet appareil : lisez le texte sous la vidéo."); }catch(e){} } }
   function say(i){
-    if(!TTS_OK) return;
+    if(!TTS_OK || noFr) return;
     try{ speechSynthesis.cancel(); }catch(e){}
     const parts=NARR7[i].voice.split(/(?<=[.!?:])\s+/).filter(x=>x.trim());
     speaking=true;
