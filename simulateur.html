@@ -47,7 +47,7 @@ footer{color:var(--mut);font-size:15px;padding-bottom:30px}
 const $=i=>document.getElementById(i),R=600,BUD=500000;
 const T={
 fr:{cash:"Argent restant",days:"Temps écoulé",d:n=>n+(n>1?" jours":" jour"),h:"Votre commande en Chine",in:"Vous avez 500 000 FCFA. Achetez une marchandise en Chine, faites-la venir au Tchad et vendez-la. Personne ne vous dira si vous vous trompez : vous le verrez dans votre poche, à la fin.",pick:"Que voulez-vous vendre ?",
-prod:{l:"Lampes rechargeables",s:"Sacs à main",e:"Écouteurs sans fil"},fair:"Vente",abs:"Votre marché prend environ",pcs:"pièces",wt:"Poids",vol:"Volume",
+prod:{l:"Lampes solaires avec panneau",s:"Sacs à main",e:"Écouteurs sans fil"},fair:"Vente",abs:"Votre marché prend environ",pcs:"pièces",wt:"Poids",vol:"Volume",
 supH:"Trois fournisseurs vous répondent",supP:"Regardez plus que le prix.",yrs:n=>n+(n>1?" ans sur Alibaba":" an sur Alibaba"),moq:"minimum",note:"note",ta:"Trade Assurance : oui",nota:"Trade Assurance : non",
 sup:{f:["Usine Longue Étoile","Mme Lin","« Nous fabriquons nous-mêmes. Je peux vous montrer l’atelier. »"],t:["Comptoir du Pont de Jade","M. Zhao","« Petites quantités acceptées, mélange de modèles possible. »"],c:["Super Prix Dragon 88","Kevin","« Meilleur prix aujourd’hui seulement ! Continuons sur WhatsApp. »"]},
 nh:"Négociez le prix",np:"Choisissez un prix et un argument, puis envoyez. Un prix ridicule fâche le fournisseur.",yours:"Votre prix, par pièce",arg:{q:"J’ai d’autres devis",r:"Je commanderai souvent",p:"Je paie aujourd’hui",n:"C’est trop cher"},
@@ -65,7 +65,7 @@ fix:{sup:["Choisir l’usine vérifiée","Un prix très bas, un compte récent e
 mod:n=>`À revoir : module ${n} du cours « Acheter en Chine ».`,again:"Recommencer avec une nouvelle chance",same:"Rejouer la même situation, en mieux",rec:x=>`Votre meilleur résultat : ${x}`,share:"Copier mon résultat",ok:"Résultat copié. Collez-le dans WhatsApp.",stext:(p,x)=>`J’ai joué au simulateur « Négocier avec la Chine » de Winner Mindset Academy (${p}) : ${x}. Fais mieux !`,next:"Continuer",
 foot:"Entreprises et personnes inventées. Prix d’exemple : 1 dollar = 600 FCFA, bateau 290 000 FCFA le m³, avion 11 000 FCFA le kilo (13 000 avec batterie). Les vrais tarifs changent : demandez toujours un devis."},
 en:{cash:"Money left",days:"Time spent",d:n=>n+(n>1?" days":" day"),h:"Your order from China",in:"You have 500,000 FCFA. Buy goods in China, bring them to Chad and sell them. Nobody will tell you when you make a mistake: you will see it in your pocket at the end.",pick:"What do you want to sell?",
-prod:{l:"Rechargeable lamps",s:"Handbags",e:"Wireless earphones"},fair:"Sells for",abs:"Your market takes about",pcs:"pieces",wt:"Weight",vol:"Volume",
+prod:{l:"Solar lamps with panel",s:"Handbags",e:"Wireless earphones"},fair:"Sells for",abs:"Your market takes about",pcs:"pieces",wt:"Weight",vol:"Volume",
 supH:"Three suppliers reply",supP:"Look beyond the price.",yrs:n=>n+(n>1?" years on Alibaba":" year on Alibaba"),moq:"minimum",note:"rating",ta:"Trade Assurance: yes",nota:"Trade Assurance: no",
 sup:{f:["Long Star Factory","Ms Lin","“We make it ourselves. I can show you the workshop.”"],t:["Jade Bridge Trading","Mr Zhao","“Small quantities welcome, mixed models possible.”"],c:["Super Price Dragon 88","Kevin","“Best price today only! Let’s continue on WhatsApp.”"]},
 nh:"Negotiate the price",np:"Choose a price and an argument, then send. A ridiculous price upsets the supplier.",yours:"Your price, per piece",arg:{q:"I have other quotes",r:"I will order often",p:"I pay today",n:"Too expensive"},
@@ -83,7 +83,7 @@ fix:{sup:["Chosen the verified factory","A very low price, a new account and a r
 mod:n=>`Review: module ${n} of the “Buy in China” course.`,again:"Start again with new luck",same:"Replay the same situation, better",rec:x=>`Your best result: ${x}`,share:"Copy my result",ok:"Result copied. Paste it in WhatsApp.",stext:(p,x)=>`I played the Winner Mindset Academy “Negotiate with China” simulator (${p}): ${x}. Beat me!`,next:"Continue",
 foot:"Invented companies and people. Example prices: 1 dollar = 600 FCFA, sea 290,000 FCFA per m³, air 11,000 FCFA per kilo (13,000 with a battery). Real rates change: always ask for a quote."},
 ar:{cash:"المال المتبقي",days:"الوقت المنقضي",d:n=>n+" يومًا",h:"طلبيتك من الصين",in:"لديك 500 000 فرنك. اشترِ بضاعة من الصين، وأحضرها إلى تشاد ثم بعها. لن يخبرك أحد إن أخطأت: سترى ذلك في جيبك في النهاية.",pick:"ماذا تريد أن تبيع؟",
-prod:{l:"مصابيح قابلة للشحن",s:"حقائب يد",e:"سماعات لاسلكية"},fair:"سعر البيع",abs:"سوقك يستوعب حوالي",pcs:"قطعة",wt:"الوزن",vol:"الحجم",
+prod:{l:"مصابيح شمسية مع لوح",s:"حقائب يد",e:"سماعات لاسلكية"},fair:"سعر البيع",abs:"سوقك يستوعب حوالي",pcs:"قطعة",wt:"الوزن",vol:"الحجم",
 supH:"ثلاثة موردين يجيبونك",supP:"انظر إلى أكثر من السعر.",yrs:n=>"على علي بابا منذ "+n+" سنة",moq:"الحد الأدنى",note:"التقييم",ta:"Trade Assurance: نعم",nota:"Trade Assurance: لا",
 sup:{f:["مصنع النجم الطويل","السيدة لين","«نحن نصنع بأنفسنا. يمكنني أن أريك الورشة.»"],t:["متجر جسر اليشم","السيد تشاو","«نقبل الكميات الصغيرة وخلط الموديلات.»"],c:["سوبر سعر دراغون 88","كيفن","«أفضل سعر اليوم فقط! لنواصل على الواتساب.»"]},
 nh:"فاوض على السعر",np:"اختر سعرًا وحجة ثم أرسل. السعر غير المعقول يغضب المورد.",yours:"سعرك للقطعة",arg:{q:"لدي عروض أخرى",r:"سأطلب بانتظام",p:"أدفع اليوم",n:"غالٍ جدًا"},
@@ -101,7 +101,7 @@ fix:{sup:["اختيار المصنع الموثوق","سعر منخفض جدًا
 mod:n=>`للمراجعة: الوحدة ${n} من دورة «الشراء من الصين».`,again:"ابدأ من جديد بحظ جديد",same:"أعد الموقف نفسه بشكل أفضل",rec:x=>`أفضل نتيجة لك: ${x}`,share:"انسخ نتيجتي",ok:"تم نسخ النتيجة. ألصقها في الواتساب.",stext:(p,x)=>`لعبت محاكي «التفاوض مع الصين» لأكاديمية وينر مايندسيت (${p}): ${x}. حاول أن تتفوق عليّ!`,next:"متابعة",
 foot:"الشركات والأشخاص من الخيال. أسعار للمثال: الدولار = 600 فرنك، الباخرة 290 000 فرنك للمتر المكعب، الطائرة 11 000 فرنك للكيلو (13 000 مع بطارية). الأسعار الحقيقية تتغير: اطلب دائمًا عرض سعر."}};
 const ZH={q:x=>`您好！我收到了其他供应商更低的报价。如果每件${x}美元，我现在就下单。`,r:x=>`您好！如果每件${x}美元，我先下一个试单，以后会定期订货。`,p:x=>`您好！如果每件${x}美元，我今天就在平台上付款。`,n:x=>`太贵了，能便宜一点吗？每件${x}美元可以吗？`};
-const P={l:{usd:2.6,sell:5000,kg:.4,m3:.002,bat:1,dem:120},s:{usd:4,sell:8000,kg:.5,m3:.006,bat:0,dem:90},e:{usd:2.2,sell:4000,kg:.08,m3:.0004,bat:1,dem:180}};
+const P={l:{usd:6.5,sell:10000,kg:.8,m3:.003,bat:1,dem:80},s:{usd:4,sell:8000,kg:.5,m3:.006,bat:0,dem:90},e:{usd:2.2,sell:4000,kg:.08,m3:.0004,bat:1,dem:180}};
 const SUP={f:{l:1.22,fl:.97,yr:7,moq:80,st:4.7},t:{l:1.36,fl:1.14,yr:4,moq:30,st:4.5},c:{l:.68,fl:.6,yr:1,moq:20,st:4.9}};
 const LS="wma_sim_v1";let mem={};try{mem=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
 const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(mem))}catch(e){}};
@@ -136,7 +136,7 @@ function offer(){const o=S,s=SUP[o.sup],f=P[o.p].usd*s.fl,x=o.x,a=o.a;o.log.push
  const k={q:.6,r:.5,p:.42,n:.15}[a],np=Math.max(f,o.price-(o.price-Math.max(x,f))*k);
  if(x>=f&&np-x<x*.035){o.price=x;o.deal=1;o.log.push(["r2",x]);return}
  o.price=Math.round(np*100)/100;o.log.push([o.round>=4?"r4":"r1",o.price])}
-const pics={l:'<path d="M20 30h24l6 22H14z" fill="#FECB00"/><rect x="26" y="14" width="12" height="16" fill="#C60C30"/><path d="M12 58h40" stroke="currentColor" stroke-width="5"/>',s:'<path d="M12 26h40l5 32H7z" fill="#C60C30"/><path d="M22 26c0-18 20-18 20 0" stroke="currentColor" stroke-width="4" fill="none"/><rect x="28" y="34" width="8" height="8" fill="#FECB00"/>',e:'<rect x="10" y="28" width="44" height="28" rx="12" fill="#3d6fd1"/><circle cx="24" cy="22" r="8" fill="#FECB00"/><circle cx="40" cy="22" r="8" fill="#FECB00"/>'};
+const pics={l:'<path d="M8 10h26l-5 20H3z" fill="#3d6fd1"/><path d="M21 10l-5 20M6 20h25" stroke="#fff" stroke-width="2"/><path d="M17 30v24h14" stroke="currentColor" stroke-width="3" fill="none"/><rect x="38" y="20" width="14" height="8" fill="#C60C30"/><path d="M35 28h20l5 24H30z" fill="#FECB00"/><path d="M28 56h34" stroke="currentColor" stroke-width="5"/>',s:'<path d="M12 26h40l5 32H7z" fill="#C60C30"/><path d="M22 26c0-18 20-18 20 0" stroke="currentColor" stroke-width="4" fill="none"/><rect x="28" y="34" width="8" height="8" fill="#FECB00"/>',e:'<rect x="10" y="28" width="44" height="28" rx="12" fill="#3d6fd1"/><circle cx="24" cy="22" r="8" fill="#FECB00"/><circle cx="40" cy="22" r="8" fill="#FECB00"/>'};
 function view(){const L=t(),p=P[S.p],A=$("app");let h="";
  switch(S.step){
  case 0:h=`<h1>${L.h}</h1><p>${L.in}</p><h2>${L.pick}</h2>`+Object.keys(P).map(k=>B("p:"+k,`<span style="display:flex;gap:14px;align-items:center"><svg width="56" height="56" viewBox="0 0 64 64" style="flex:none" aria-hidden="true">${pics[k]}</svg><span><strong>${L.prod[k]}</strong><span class="f"><span>${L.fair} <b>${F(P[k].sell)}</b></span><span>${L.abs} <b>${P[k].dem}</b> ${L.pcs}</span></span></span></span>`)).join("")+(mem.best!=null?`<p class="note">${L.rec(F(mem.best))}</p>`:"");break;
