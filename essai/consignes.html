@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<title>Étudier sans internet – Consignes de l’apprenant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--navy:#002664;--gold:#FECB00;--red:#C60C30;--bg:#fff;--ink:#0d1b3a;--soft:#e9eef9;--line:#c3cde2;--mut:#4d5a78;--ok:#1d7a46;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1226;--ink:#eaf0ff;--soft:#182344;--line:#34426b;--mut:#a9b5d3;--ok:#5fd394;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+.w{max-width:720px;margin:0 auto;padding:0 16px}header{background:var(--navy);color:#fff;padding:12px 0 24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top a{color:#fff;min-height:44px;display:flex;align-items:center}.top select{font:inherit;font-size:16px;min-height:44px;border-radius:10px}
+h1{font-size:clamp(28px,7.5vw,40px);line-height:1.12;margin:14px 0 8px}h2{font-size:23px;line-height:1.2;margin:32px 0 10px}p{margin:0 0 12px}
+#st{background:var(--gold);color:#1b1400;font-weight:700;padding:11px 0}
+ol{list-style:none;margin:22px 0 0;padding:0;counter-reset:n}ol li{counter-increment:n;position:relative;padding-inline-start:58px;padding-bottom:22px}
+ol li::before{content:counter(n);position:absolute;inset-inline-start:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center}
+ol li b.h{display:block;font-size:20px;padding-top:5px;margin-bottom:4px}
+ul{margin:0;padding-inline-start:22px}ul li{margin-bottom:9px}dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0}
+a.go{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:12px 18px;border-radius:12px;font-weight:700;text-decoration:none;background:var(--gold);color:#1b1400;margin-top:12px}
+a.gh{background:none;color:var(--ink);border:2px solid var(--line)}main{padding-block:4px 44px}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style></head><body>
+<header><div class="w"><div class="top"><a href="./" id="back"></a><select id="lang" aria-label="Langue / Language / اللغة"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></div><h1 id="h"></h1><p id="in" style="margin:0"></p></div></header>
+<div id="st" role="status"><div class="w" id="stt"></div></div>
+<main class="w" id="m"></main>
+<script>
+const KEY="formation-alibaba-tchad-v1",P=new URL("./",location.href).pathname;
+const T={
+fr:{back:"‹ Académie",h:"Étudier sans internet",in:"Internet sert une seule fois, pour prendre le cours. Ensuite, vous étudiez partout.",
+st:n=>n?`✓ ${n} cours ${n>1?"gardés":"gardé"} sur ce téléphone.`:"Aucun cours gardé sur ce téléphone pour l’instant.",
+s:[["Ouvrez le lien avec internet","Sur Android, utilisez Chrome. Sur iPhone, utilisez Safari. Si le lien s’ouvre dans Facebook, choisissez « Ouvrir dans le navigateur »."],
+["Mettez l’icône sur votre téléphone","Chrome : touchez les trois points ⋮, puis « Ajouter à l’écran d’accueil ». Safari : touchez le bouton Partager, puis « Sur l’écran d’accueil ». Ouvrez ensuite l’académie par cette icône."],
+["Entrez votre nom et votre code","Touchez votre cours. Écrivez votre nom exactement comme vous l’avez donné à l’inscription, puis votre code."],
+["Attendez le signe ✓","Le cours se télécharge tout seul. Gardez la page ouverte jusqu’au message « ✓ Cours téléchargé »."],
+["Faites l’essai","Activez le mode avion, puis ouvrez l’icône. Si le cours s’ouvre, vous êtes prêt."]],
+w:"Chaque semaine",wp:"Ouvrez l’académie une fois avec internet. Votre progression part chez le formateur, et vos cours prennent leurs corrections.",
+k:"À retenir",kl:["Les vidéos demandent internet. Les leçons, les images et les quiz n’en demandent pas.","Votre code est personnel. Ne le donnez à personne.","N’utilisez pas la navigation privée : le cours ne serait pas gardé.","N’effacez pas les données du navigateur : le cours partirait avec, et il faudrait entrer le code à nouveau."],
+q:"Si ça ne marche pas",ql:[["Le code est refusé","Vérifiez l’orthographe de votre nom, puis chaque lettre du code."],["Le téléchargement échoue","Rapprochez-vous d’un meilleur réseau, libérez un peu de place, puis touchez « Télécharger ce cours »."],["Rien ne s’ouvre en mode avion","Reconnectez-vous, ouvrez votre cours et attendez le signe ✓."]],
+go:"Ouvrir l’académie",sh:"Envoyer ces consignes par WhatsApp",he:"Demander de l’aide à l’académie",hm:"Bonjour, j’ai besoin d’aide pour étudier sans internet."},
+en:{back:"‹ Academy",h:"Study without internet",in:"You need internet only once, to get the course. After that, you can study anywhere.",
+st:n=>n?`✓ ${n} course${n>1?"s":""} saved on this phone.`:"No course saved on this phone yet.",
+s:[["Open the link with internet","On Android, use Chrome. On iPhone, use Safari. If the link opens inside Facebook, choose “Open in browser”."],
+["Put the icon on your phone","Chrome: tap the three dots ⋮, then “Add to Home screen”. Safari: tap the Share button, then “Add to Home Screen”. From then on, open the academy with this icon."],
+["Enter your name and code","Tap your course. Write your name exactly as you gave it when you registered, then your code."],
+["Wait for the ✓ sign","The course downloads by itself. Keep the page open until you see “✓ Course downloaded”."],
+["Try it","Turn on airplane mode, then open the icon. If the course opens, you are ready."]],
+w:"Every week",wp:"Open the academy once with internet. Your progress goes to the trainer, and your courses receive their corrections.",
+k:"Remember",kl:["Videos need internet. Lessons, pictures and quizzes do not.","Your code is personal. Do not give it to anyone.","Do not use private browsing: the course would not be saved.","Do not clear your browser data: the course would go too, and you would have to enter the code again."],
+q:"If it does not work",ql:[["The code is refused","Check the spelling of your name, then each letter of the code."],["The download fails","Find a better signal, free some space, then tap “Download this course”."],["Nothing opens in airplane mode","Reconnect, open your course and wait for the ✓ sign."]],
+go:"Open the academy",sh:"Send these instructions on WhatsApp",he:"Ask the academy for help",hm:"Hello, I need help to study without internet."},
+ar:{back:"‹ الأكاديمية",h:"الدراسة دون إنترنت",in:"تحتاج إلى الإنترنت مرة واحدة فقط لتنزيل الدورة. بعد ذلك تدرس في أي مكان.",
+st:n=>n?`✓ عدد الدورات المحفوظة على هذا الهاتف: ${n}`:"لا توجد دورة محفوظة على هذا الهاتف حتى الآن.",
+s:[["افتح الرابط مع الإنترنت","على أندرويد استعمل Chrome، وعلى آيفون استعمل Safari. إذا فُتح الرابط داخل فيسبوك فاختر «فتح في المتصفح»."],
+["ضع الأيقونة على هاتفك","في Chrome: المس النقاط الثلاث ⋮ ثم «إضافة إلى الشاشة الرئيسية». في Safari: المس زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». بعد ذلك افتح الأكاديمية من هذه الأيقونة."],
+["أدخل اسمك ورمزك","المس دورتك. اكتب اسمك كما أعطيته عند التسجيل تمامًا، ثم اكتب رمزك."],
+["انتظر علامة ✓","تُنزَّل الدورة وحدها. أبقِ الصفحة مفتوحة حتى تظهر رسالة «✓ تم تنزيل الدورة»."],
+["جرّب","شغّل وضع الطيران ثم افتح الأيقونة. إذا فُتحت الدورة فأنت جاهز."]],
+w:"كل أسبوع",wp:"افتح الأكاديمية مرة مع الإنترنت. يصل تقدمك إلى المدرب، وتستقبل دوراتك التصحيحات.",
+k:"تذكّر",kl:["الفيديوهات تحتاج إلى الإنترنت. أما الدروس والصور والاختبارات فلا تحتاج إليه.","رمزك شخصي. لا تعطه لأحد.","لا تستعمل التصفح الخاص: لن تُحفظ الدورة.","لا تمسح بيانات المتصفح: ستُحذف الدورة وتحتاج إلى إدخال الرمز من جديد."],
+q:"إذا لم ينجح الأمر",ql:[["رُفض الرمز","تحقق من كتابة اسمك ثم من كل حرف في الرمز."],["فشل التنزيل","ابحث عن شبكة أفضل، وأفرغ بعض المساحة، ثم المس «تنزيل هذه الدورة»."],["لا يُفتح شيء في وضع الطيران","اتصل بالشبكة من جديد، وافتح دورتك وانتظر علامة ✓."]],
+go:"فتح الأكاديمية",sh:"إرسال هذه التعليمات عبر واتساب",he:"طلب المساعدة من الأكاديمية",hm:"السلام عليكم، أحتاج إلى مساعدة للدراسة دون إنترنت."}};
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
+let L=T[S.uilang]?S.uilang:"fr";const $=i=>document.getElementById(i);
+function draw(){const t=T[L];document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";document.title=t.h+" – Winner Mindset Academy";
+$("lang").value=L;$("back").textContent=t.back;$("h").textContent=t.h;$("in").textContent=t.in;
+$("stt").textContent=t.st(Object.keys(S.off||{}).filter(k=>k.startsWith(P)).length);
+const url=new URL("./",location.href).href,msg="*Winner Mindset Academy*\n*"+t.h+"*\n\n"+t.s.map((x,i)=>(i+1)+". *"+x[0]+"*\n"+x[1]).join("\n\n")+"\n\n*"+t.w+"*\n"+t.wp+"\n\n"+url;
+$("m").innerHTML=`<ol>${t.s.map(x=>`<li><b class="h">${x[0]}</b>${x[1]}</li>`).join("")}</ol><a class="go" href="./">${t.go}</a><h2>${t.w}</h2><p>${t.wp}</p><h2>${t.k}</h2><ul>${t.kl.map(x=>`<li>${x}</li>`).join("")}</ul><h2>${t.q}</h2><dl>${t.ql.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")}</dl><a class="go" id="sh" style="margin-top:30px" href="https://wa.me/?text=${encodeURIComponent(msg)}">${t.sh}</a><a class="go gh" href="https://wa.me/23563575381?text=${encodeURIComponent(t.hm)}">${t.he}</a>`;}
+$("lang").onchange=e=>{L=e.target.value;draw()};draw();
+</script></body></html>
