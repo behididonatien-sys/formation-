@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"></noscript>
 <style>
-#offbar{background:#FECB00;color:#1B1400;text-align:center;font-weight:700;padding:8px 14px;font-size:16px}.tts-on{background:color-mix(in srgb,#FECB00 38%,transparent);border-radius:6px;box-shadow:0 0 0 5px color-mix(in srgb,#FECB00 38%,transparent)}tr.tts-on{box-shadow:none}.phask{font-weight:400;border:2px solid var(--red);border-radius:12px;padding:4px 16px 14px}.phask h3{color:var(--red)}.glist li.alerte{border-inline-start:6px solid #C60C30;background:color-mix(in srgb,#C60C30 9%,var(--surface));padding-inline-start:12px}.alerteT{background:#C60C30;color:#fff;border-radius:12px;padding:12px 16px;font-weight:700}.phl{border-top:1px solid var(--line);padding:9px 0}.phl .gact{margin-top:8px}.tag.rouge{background:#C60C30;color:#fff}.vnote{margin:0;padding:9px 14px;font-size:16px;line-height:1.4;color:var(--muted)}.vnote.off{background:#FECB00;color:#1B1400;font-weight:700}.space.offb:disabled{opacity:1;cursor:default}a.space{text-decoration:none;box-sizing:border-box}
+#offbar{background:#FECB00;color:#1B1400;text-align:center;font-weight:700;padding:8px 14px;font-size:16px}.tts-on{background:color-mix(in srgb,#FECB00 38%,transparent);border-radius:6px;box-shadow:0 0 0 5px color-mix(in srgb,#FECB00 38%,transparent)}tr.tts-on{box-shadow:none}.phask{font-weight:400;border:2px solid var(--red);border-radius:12px;padding:4px 16px 14px}.phask h3{color:var(--red)}.glist li.alerte{border-inline-start:6px solid #C60C30;background:color-mix(in srgb,#C60C30 9%,var(--surface));padding-inline-start:12px}.alerteT{background:#C60C30;color:#fff;border-radius:12px;padding:12px 16px;font-weight:700}.phl{border-top:1px solid var(--line);padding:9px 0}.phl .gact{margin-top:8px}.space.susp{border-color:#C60C30}.tag.rouge{background:#C60C30;color:#fff}.vnote{margin:0;padding:9px 14px;font-size:16px;line-height:1.4;color:var(--muted)}.vnote.off{background:#FECB00;color:#1B1400;font-weight:700}.space.offb:disabled{opacity:1;cursor:default}a.space{text-decoration:none;box-sizing:border-box}
 :root{
   --bg:#EEF2F8; --surface:#FFFFFF; --ink:#002664; --muted:#4F5D78;
   --accent:#FECB00; --accent-ink:#1B1400; --line:#C8D2E3; --red:#C60C30; --wm-blue:#002664; --ok:#2F7D4F; --ok-bg:#E3F1E7;
@@ -1450,7 +1450,7 @@ function renderCoursePage(id){
 /* Parcours d'ouverture obligatoire : langue → pays → ville → bienvenue → présentation → cours */
 const JSTEPS=["langue","pays","ville","bienvenue","presentation"];
 let JIDX=0, JDONE=false;
-const JSPECIAL=/^(verifier|espace-formateur|gestion)/;
+const JSPECIAL=/^(verifier|espace-formateur|gestion|suspects)/;
 function renderLangChoice(){
   homeBtn.hidden = true; document.body.classList.add("jlang");
   app.innerHTML = `<section class="langpick only"><div class="langs">
@@ -2905,7 +2905,7 @@ function renderAdmin(){
   homeBtn.hidden=false;
   if(!ADMIN_K){
     app.innerHTML=`<article class="module"><div class="num">Espace formateur</div><h1>Créer les codes d’accès</h1>
-      <a class="space" href="#gestion"><span class="t">Gestion des apprenants et statistiques</span><span class="s">Qui est en ligne, progression, attestations, pays, villes, hommes et femmes ; retirer ou rétablir un accès</span></a>
+      ${phCard()}<a class="space" href="#gestion"><span class="t">Gestion des apprenants et statistiques</span><span class="s">Qui est en ligne, progression, attestations, pays, villes, hommes et femmes ; retirer ou rétablir un accès</span></a>
       <p>Entrez votre mot de passe formateur. Ne le donnez jamais à personne.</p>
       <input class="field" id="aPass" type="password" autocomplete="off" dir="ltr">
       <button class="btn" id="aOk">Ouvrir</button><p class="result" id="aRes" aria-live="polite"></p></article>`;
@@ -2919,7 +2919,7 @@ function renderAdmin(){
     return;
   }
   app.innerHTML=`<article class="module"><div class="num">Espace formateur</div><h1>Créer un code d’accès</h1>
-    <a class="space" href="#gestion"><span class="t">Gestion des apprenants et statistiques</span><span class="s">Qui est en ligne, progression, attestations, pays, villes, hommes et femmes ; retirer ou rétablir un accès</span></a>
+    ${phCard()}<a class="space" href="#gestion"><span class="t">Gestion des apprenants et statistiques</span><span class="s">Qui est en ligne, progression, attestations, pays, villes, hommes et femmes ; retirer ou rétablir un accès</span></a>
     <p>Vérifiez d’abord le paiement dans vos SMS Airtel Money ou Moov Money. Ensuite, écrivez le nom de l’élève et créez son code.</p>
     <label>Nom complet de l’élève (prénom et nom)<input class="field" id="sName"></label>
     <label>Numéro WhatsApp de l’élève (8 chiffres)<input class="field" id="sTel" type="tel" inputmode="tel" dir="ltr"></label>
@@ -3269,8 +3269,13 @@ async function loadTrainersAdmin(){
     try{ await firebase.database().ref("formateurs/"+k+"/status").set(a); toast("Modification enregistrée."); loadTrainersAdmin(); }
     catch(e){ toast("Échec : vérifiez la connexion et les règles de la base."); } });
 }
+/* Rubrique « Accès suspects » de l'espace formateur, avec son compteur */
+const phCard=()=>{ setTimeout(phCount,300); return `<a class="space susp" href="#suspects"><span class="t">🚨 Accès suspects <span class="tag rouge" data-phn hidden></span></span><span class="s">Un même code sur plusieurs téléphones : noms, quartier, ville, pays ; autoriser ou bloquer</span></a>`; };
+const phShow=n=>document.querySelectorAll("[data-phn]").forEach(e=>{ e.hidden=!n; e.textContent=n; });
+async function phCount(){ if(!document.querySelector("[data-phn]")||navigator.onLine===false) return; try{ const fb=await withTimeout(fbReady(),15000), a=fb.auth(); await new Promise(r=>{ const off=a.onAuthStateChanged(()=>{ off(); r(); }); }); if(!isAdminUser(a.currentUser)) return; await phLoad(); }catch(e){} }
+async function phLoad(){ const g=async p=>(await withTimeout(firebase.database().ref(p).once("value"),20000)).val()||{}; await phAdmin(await g("cours"),await g("students")); }
 /* Codes ouverts sur plusieurs téléphones */
-async function phAdmin(C,ST){ const box=document.getElementById("gPh"); if(!box) return; let PH=null, mode="bloquer";
+async function phAdmin(C,ST){ const box=document.getElementById("gPh"); if(!box&&!document.querySelector("[data-phn]")) return; let PH=null, mode="bloquer";
   try{ PH=(await withTimeout(firebase.database().ref("phones").once("value"),20000)).val()||{}; try{ mode=(await firebase.database().ref("reglages/codes").once("value")).val()||"bloquer"; }catch(e){} }catch(e){}
   const nm=c=>(ADM_COURSES.find(x=>x[0]===c)||["",c])[1], L=[], now=Date.now();
   const add=(c,O)=>Object.entries(O||{}).forEach(([k,r])=>{ if(!r||!r.name) return; const D=r.devices||{}, P=((PH||{})[c]||{})[k]||{}, ids=[...new Set(Object.keys(D).concat(Object.keys(P)))];
@@ -3281,13 +3286,14 @@ async function phAdmin(C,ST){ const box=document.getElementById("gPh"); if(!box)
     L.push({c,k,r,T,ask:ask.length,ok,ville:ville.size>1,mm:on.length>1&&Math.abs(on[0].seen-on[1].seen)<600000,last:T[0].seen,bl:T.filter(x=>x.st==="no").length}); });
   add("chine",ST); Object.entries(C||{}).forEach(([c,o])=>add(c,o));
   const BL=L.filter(x=>x.ok&&x.bl), A=L.filter(x=>!x.ok).sort((a,b)=>b.ask-a.ask||b.ville-a.ville||b.last-a.last), when=t=>t?new Date(t).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"date inconnue";
+  phShow(A.length); if(!box) return;
   const line=(x,q,i)=>{ const p=q.p, lieu=[p.district,p.city,p.country].filter(Boolean).join(", "), tel=String(p.tel||"").replace(/\D/g,""), wa=tel.length===8?"235"+tel:tel;
     return `<div class="phl"><b>Téléphone ${i+1}</b> ${q.st==="ask"?`<span class="tag rouge">Demande l’accès</span>`:q.st==="no"?`<span class="tag revoked">Bloqué</span>`:`<span class="tag run">Ouvert</span>`}
       <div class="p">${p.n?`Nom déclaré : <b>${esc(p.n)}</b><br>`:""}${lieu?`Lieu : <b>${esc(lieu)}</b>`:"Lieu pas encore reçu"}${p.m?` · ${esc(p.m)}`:""}<br>Dernier passage : ${when(q.seen)}${p.tel?`<br>WhatsApp : ${esc(p.tel)}`:""}</div>
       ${PH?`<div class="gact">${q.st!=="on"?`<button class="btn" data-ph="${esc(x.c+"|"+x.k+"|"+q.u)}" data-st="ok">Autoriser</button>`:""}${q.st!=="no"?`<button class="btn ghost" data-ph="${esc(x.c+"|"+x.k+"|"+q.u)}" data-st="no">${q.st==="ask"?"Refuser":"Bloquer ce téléphone"}</button>`:""}${wa?`<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${wa}">Écrire</a>`:""}</div>`:""}</div>`; };
   box.innerHTML=(PH?`<label>Quand un code est ouvert sur un autre téléphone<select class="field" id="phMode"><option value="bloquer" ${mode==="bloquer"?"selected":""}>Bloquer, et je décide</option><option value="signaler" ${mode==="signaler"?"selected":""}>Laisser passer et signaler</option></select></label>`:`<p class="alerteT">Protection pas encore active : les nouvelles règles Firebase ne sont pas publiées. Seul le nombre de téléphones est connu.</p>`)
-    +(A.length?`<p class="alerteT">⚠️ ${A.length} code${A.length>1?"s":""} sur plusieurs téléphones</p><ul class="glist">${A.map(x=>`<li class="alerte"><div class="n">Code de ${esc(x.r.name)} ${x.ville?`<span class="tag rouge">Villes différentes</span>`:""}${x.mm?` <span class="tag rouge">En même temps</span>`:""}</div><div class="p">${esc(nm(x.c))}</div>${x.T.map((q,i)=>line(x,q,i)).join("")}${PH&&!x.ask?`<div class="gact"><button class="btn ghost" data-all="${esc(x.c+"|"+x.k)}">C’est la même personne : tout autoriser</button></div>`:""}</li>`).join("")}</ul>`:`<p>✓ Aucun code partagé à examiner.</p>`)
-    +(BL.length?`<details><summary>${BL.length} code${BL.length>1?"s":""} avec un téléphone bloqué</summary><ul class="glist">${BL.map(x=>`<li class="revoked"><div class="n">Code de ${esc(x.r.name)}</div><div class="p">${esc(nm(x.c))}</div>${x.T.map((q,i)=>line(x,q,i)).join("")}</li>`).join("")}</ul></details>`:"");
+    +(A.length?`<h2>À vérifier</h2><p class="alerteT">⚠️ ${A.length} code${A.length>1?"s":""} sur plusieurs téléphones</p><ul class="glist">${A.map(x=>`<li class="alerte"><div class="n">Code de ${esc(x.r.name)} ${x.ville?`<span class="tag rouge">Villes différentes</span>`:""}${x.mm?` <span class="tag rouge">En même temps</span>`:""}</div><div class="p">${esc(nm(x.c))}</div>${x.T.map((q,i)=>line(x,q,i)).join("")}${PH&&!x.ask?`<div class="gact"><button class="btn ghost" data-all="${esc(x.c+"|"+x.k)}">C’est la même personne : tout autoriser</button></div>`:""}</li>`).join("")}</ul>`:`<p>✓ Aucun code partagé à examiner.</p>`)
+    +(BL.length?`<h2>Accès bloqués</h2><p>${BL.length} code${BL.length>1?"s":""} avec un téléphone que vous avez refusé ou bloqué.</p><ul class="glist">${BL.map(x=>`<li class="alerte"><div class="n">Code de ${esc(x.r.name)}</div><div class="p">${esc(nm(x.c))}</div>${x.T.map((q,i)=>line(x,q,i)).join("")}</li>`).join("")}</ul>`:"");
   const setSt=async(c,k,u,st)=>{ const ref=firebase.database().ref("phones/"+c+"/"+k+"/"+u+"/st"); await ref.set(st); (((PH[c]=PH[c]||{})[k]=PH[c][k]||{})[u]=PH[c][k][u]||{}).st=st; };
   const run=async(b,f,msg)=>{ b.disabled=true; try{ await f(); toast(msg); phAdmin(C,ST); }catch(e){ b.disabled=false; toast("Échec : vérifiez la connexion et les règles de la base."); } };
   box.querySelectorAll("[data-ph]").forEach(b=>b.onclick=()=>{ const [c,k,u]=b.dataset.ph.split("|"), st=b.dataset.st; if(st==="no"&&!confirm("Bloquer ce téléphone ? Les autres téléphones de ce code gardent l’accès.")) return; run(b,async()=>{ await setSt(c,k,u,st); if(st==="ok"){ const x=L.find(y=>y.c===c&&y.k===k); for(const q of x.T) if(q.st==="on"&&q.p.st!=="ok") await setSt(c,k,q.u,"ok"); } },st==="ok"?"Téléphone autorisé.":"Téléphone bloqué. Il perd le cours à sa prochaine connexion."); });
@@ -3349,7 +3355,7 @@ let _gLive = null;
 async function renderGestion(){
   homeBtn.hidden=false;
   if(_gLive){ _gLive(); _gLive=null; }
-  app.innerHTML=`<article class="module wide"><div class="num">Espace formateur</div><h1>Gestion des apprenants</h1><p id="gInfo">Connexion…</p><div id="gBody"></div></article>`;
+  app.innerHTML=`<article class="module wide"><div class="num">Espace formateur</div><h1>${location.hash==="#suspects"?"🚨 Accès suspects":"Gestion des apprenants"}</h1><p id="gInfo">Connexion…</p><div id="gBody"></div></article>`;
   window.scrollTo(0,0);
   let fb;
   try{ fb=await withTimeout(fbReady(),15000); }catch(e){ document.getElementById("gInfo").textContent="Pas de connexion internet. Réessayez quand vous êtes connecté."; return; }
@@ -3367,9 +3373,11 @@ async function renderGestion(){
   }
   document.getElementById("gInfo").innerHTML=`Connecté : ${esc(a.currentUser.email)} <button class="linkbtn" id="gOut">Se déconnecter</button>`;
   document.getElementById("gOut").onclick=async()=>{ if(_gLive){ _gLive(); _gLive=null; } await a.signOut(); renderGestion(); };
+  if(location.hash==="#suspects"){ document.getElementById("gBody").innerHTML=`<p>Ici, tous les codes ouverts sur plusieurs téléphones. Ce peut être un code prêté ou vendu, ou un apprenant qui a changé de téléphone : vérifiez avant de bloquer.</p><div id="gPh"><p class="empty">Chargement…</p></div><div class="actions"><button class="btn ghost" id="phRe">Actualiser</button><a class="btn ghost" href="#gestion">Gestion des apprenants</a></div>`;
+    const go=async()=>{ try{ await phLoad(); }catch(e){ const b=document.getElementById("gPh"); if(b) b.innerHTML=`<p class="result">Lecture impossible : vérifiez la connexion et les règles de la base.</p>`; } }; document.getElementById("phRe").onclick=go; return go(); }
   document.getElementById("gBody").innerHTML=`
     <p class="empty" id="gUpd">Chargement…</p>
-    <h2>Codes sur plusieurs téléphones</h2><div id="gPh"><p class="empty">Chargement…</p></div>
+    ${phCard()}
     <h2>Qui relancer</h2><div id="gRel"><p class="empty">Chargement…</p></div>
     <h2>Les formateurs</h2><div id="gTr"><p class="empty">Chargement…</p></div>
     <h2>Les 15 cours de l’Académie</h2><div id="gCours"><p class="empty">Chargement…</p></div>
@@ -4136,7 +4144,7 @@ function renderDayLimit(){
 }
 
 async function boot(){
-  try{ const h0=location.hash.replace("#",""); if(!/^(verifier|espace-formateur|gestion)/.test(h0)){ history.replaceState(null,"",location.pathname+location.search+"#langue"); } }catch(e){}
+  try{ const h0=location.hash.replace("#",""); if(!/^(verifier|espace-formateur|gestion|suspects)/.test(h0)){ history.replaceState(null,"",location.pathname+location.search+"#langue"); } }catch(e){}
   try{ render(); }catch(e){}
   if(state.access) state.access.role="";
   if(state.access && CRYPTO_OK && !state.revoked){ try{ UNLOCKED = await tryCode(state.access.name, state.access.code); if(UNLOCKED) state.access.role=LAST_ROLE; }catch(e){ UNLOCKED=null; } }
@@ -4214,9 +4222,9 @@ function render(){
   if(h==="langue") return renderLangChoice();
   if(h==="bienvenue") return renderWelcome();
   if(h==="presentation") return renderPresentation();
-  if(h==="pays" || (!state.country && !["gestion","espace-formateur"].includes(h))) return renderCountry();
-  if(h==="ville" || (!state.city && !(state.profile&&state.profile.city) && !["gestion","espace-formateur"].includes(h))) return renderCity();
-  if(h==="gestion") return renderGestion();
+  if(h==="pays" || (!state.country && !["gestion","suspects","espace-formateur"].includes(h))) return renderCountry();
+  if(h==="ville" || (!state.city && !(state.profile&&state.profile.city) && !["gestion","suspects","espace-formateur"].includes(h))) return renderCity();
+  if(h==="gestion"||h==="suspects") return renderGestion();
   if(state.revoked && isLearner() && !["formateur","espace-formateur"].includes(h)) return renderRevoked();
   if(h===""||h==="ecole") return renderEcole();
   if(h.startsWith("c-")) return renderCourseRoute(h);
