@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"></noscript>
 <style>
-#offbar{background:#FECB00;color:#1B1400;text-align:center;font-weight:700;padding:8px 14px;font-size:16px}.vnote{margin:0;padding:9px 14px;font-size:16px;line-height:1.4;color:var(--muted)}.vnote.off{background:#FECB00;color:#1B1400;font-weight:700}.space.offb:disabled{opacity:1;cursor:default}a.space{text-decoration:none;box-sizing:border-box}
+#offbar{background:#FECB00;color:#1B1400;text-align:center;font-weight:700;padding:8px 14px;font-size:16px}.tts-on{background:color-mix(in srgb,#FECB00 38%,transparent);border-radius:6px;box-shadow:0 0 0 5px color-mix(in srgb,#FECB00 38%,transparent)}tr.tts-on{box-shadow:none}.vnote{margin:0;padding:9px 14px;font-size:16px;line-height:1.4;color:var(--muted)}.vnote.off{background:#FECB00;color:#1B1400;font-weight:700}.space.offb:disabled{opacity:1;cursor:default}a.space{text-decoration:none;box-sizing:border-box}
 :root{
   --bg:#EEF2F8; --surface:#FFFFFF; --ink:#002664; --muted:#4F5D78;
   --accent:#FECB00; --accent-ink:#1B1400; --line:#C8D2E3; --red:#C60C30; --wm-blue:#002664; --ok:#2F7D4F; --ok-bg:#E3F1E7;
@@ -988,16 +988,19 @@ function voicesReady(){ return new Promise(res=>{ if(!TTS_OK) return res([]); le
 const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent||"");
 /* Sur ordinateur / projecteur : si aucune voix de la langue choisie n'existe, on ne lit pas (sinon la voix anglaise par défaut lit le texte) */
 function noVoiceBlock(all, voice){ return !voice && all.length>0 && !IS_MOBILE; }
-function stopSpeech(){ if(TTS_OK){ try{ speechSynthesis.cancel(); }catch(e){} } ttsState="idle"; }
+let _tq=null;
+function ttsMark(el){ document.querySelectorAll(".tts-on").forEach(x=>x.classList.remove("tts-on")); if(el){ el.classList.add("tts-on"); const r=el.getBoundingClientRect(); if(r.top<130||r.bottom>innerHeight-90) el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); } }
+function stopSpeech(){ if(_tq) _tq.id=0; _tq=null; ttsMark(null); if(TTS_OK){ try{ speechSynthesis.cancel(); }catch(e){} } ttsState="idle"; }
 function lessonSentences(){
   const art = app.querySelector("article .lesson"); if(!art) return [];
   const out = [];
   art.querySelectorAll("h1,h2,h3,p,li,blockquote,tr,.note,.exercise").forEach(el=>{
+    if(el.closest(".vnote,video") || (el.parentElement && el.parentElement.closest("li,blockquote,tr,.note,.exercise,p") && art.contains(el.parentElement.closest("li,blockquote,tr,.note,.exercise,p")))) return;
     let t = el.tagName==="TR" ? [...el.children].map(td=>td.textContent.trim()).join(". ") : el.textContent;
     t = t.replace(/\s+/g," ").replace(/→/g,", ").trim();
     if(state.uilang==="fr") t = t.replace(/×/g," fois ").replace(/m³/g," mètres cubes");
     if(state.uilang==="en") t = t.replace(/×/g," by ").replace(/m³/g," cubic metres");
-    if(t) t.split(/(?<=[.!?؟;:])\s+/).forEach(s=>{ if(s.trim()) out.push(s.trim()); });
+    if(t) t.split(/(?<=[.!?؟;:])\s+/).forEach(s=>{ if(s.trim()) out.push({t:s.trim(),el}); });
   });
   return out;
 }
@@ -1011,23 +1014,30 @@ function setTts(mode){
 }
 async function playSpeech(){
   if(!TTS_OK){ toast(u().noTts); return; }
-  if(ttsState==="playing"){ speechSynthesis.pause(); ttsState="paused"; setTts("paused"); return; }
-  if(ttsState==="paused"){ speechSynthesis.resume(); ttsState="playing"; setTts("playing"); return; }
+  if(ttsState==="playing"){ _tq.id=0; speechSynthesis.cancel(); ttsState="paused"; setTts("paused"); return; }
+  if(ttsState==="paused" && _tq){ ttsState="playing"; setTts("playing"); return ttsNext(); }
   const parts = lessonSentences(); if(!parts.length) return;
   const code = TTS_FORCE || u().tts;
   const allV = await voicesReady(), voice = pickVoice(code);
   if(noVoiceBlock(allV, voice)){ toast(u().noVoice); return; }
-  const langTag = {fr:"fr-FR",en:"en-GB",ar:"ar-SA"}[code];
   speechSynthesis.cancel();
-  parts.forEach((p,k)=>{
-    const ut = new SpeechSynthesisUtterance(p);
-    ut.lang = voice ? voice.lang : langTag; if(voice) ut.voice = voice; ut.rate = {en:0.78, fr:0.85, ar:0.82}[code];
-    if(k===parts.length-1) ut.onend = ()=>{ ttsState="idle"; setTts("idle"); };
-    speechSynthesis.speak(ut);
-  });
-  ttsState="playing"; setTts("playing");
+  _tq={parts, i:0, code, voice, bad:0, id:0};
+  ttsState="playing"; setTts("playing"); ttsNext();
   if(!voice) toast(u().noVoice);
 }
+/* Vitesse choisie par l'apprenant, gardée sur le téléphone */
+const TTS_V=[0.8,1,1.25], ttsV=()=>TTS_V.includes(state.ttsV)?state.ttsV:1;
+function ttsNext(){ const q=_tq; if(!q||ttsState!=="playing") return;
+  if(q.i>=q.parts.length){ stopSpeech(); setTts("idle"); return; }
+  const {t,el}=q.parts[q.i], id=q.id=Math.random(), ut=new SpeechSynthesisUtterance(t); _tq.ut=ut;
+  ut.lang = q.voice ? q.voice.lang : {fr:"fr-FR",en:"en-GB",ar:"ar-SA"}[q.code]; if(q.voice) ut.voice=q.voice; ut.rate={en:0.78, fr:0.85, ar:0.82}[q.code]*ttsV();
+  ut.onend=()=>{ if(_tq!==q||q.id!==id) return; q.bad=0; q.i++; ttsNext(); };
+  ut.onerror=()=>{ if(_tq!==q||q.id!==id) return; if(++q.bad>2){ stopSpeech(); setTts("idle"); toast(u().noVoice); return; } q.i++; ttsNext(); };
+  ttsMark(el); speechSynthesis.speak(ut); }
+function ttsJump(el){ const q=_tq; if(!q) return; const k=q.parts.findIndex(x=>x.el===el||x.el.contains(el)); if(k<0) return; q.id=0; speechSynthesis.cancel(); q.i=k; ttsState="playing"; setTts("playing"); setTimeout(ttsNext,60); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-ttsv]");
+  if(b){ state.ttsV=+b.dataset.ttsv; save(); document.querySelectorAll("[data-ttsv]").forEach(x=>x.setAttribute("aria-pressed",x===b)); if(_tq&&ttsState==="playing"){ _tq.id=0; speechSynthesis.cancel(); setTimeout(ttsNext,60); } return; }
+  if(_tq && e.target.closest && e.target.closest("article .lesson") && !e.target.closest("a,button,summary,video,input,label")) ttsJump(e.target); });
 async function speakText(t){
   if(!TTS_OK){ toast(u().noTts); return; }
   stopSpeech(); setTts("idle");
@@ -1045,8 +1055,8 @@ function audioBlock(key){
   const rec = state.uilang!=="en" && a ? `<audio controls preload="none" src="${a}" style="width:100%;margin-top:10px"></audio>` : "";
   return `<div class="audio noprint"><div class="spkrow">
     <button class="spk" id="ttsPlay" aria-label="${u().listen}">${SPK}</button>
-    <div class="spktxt"><strong id="ttsLabel">${u().listen}</strong><span class="empty">${TTS_OK ? u().listenNote : u().noTts}</span></div>
-    <button class="stopb" id="ttsStop" aria-label="${u().stop}">■</button></div>${rec}</div>
+    <div class="spktxt"><strong id="ttsLabel">${u().listen}</strong><span class="empty">${TTS_OK ? u().listenNote+" "+ot().ttsT : u().noTts}</span></div>
+    <button class="stopb" id="ttsStop" aria-label="${u().stop}">■</button></div>${TTS_OK?`<div class="row" role="group" aria-label="${ot().ttsS[3]}">${TTS_V.map((x,k)=>`<button data-ttsv="${x}" aria-pressed="${ttsV()===x}">${ot().ttsS[k]}</button>`).join("")}</div>`:""}${rec}</div>
     <button class="fab noprint" id="ttsFab" aria-label="${u().listen}">${SPK}</button>`;
 }
 function bindAudio(){
@@ -2565,6 +2575,9 @@ async function restoreCourses(){
   for(const c of Object.keys(CLOCK)){ const s=(state.acad||{})[c]; if(s){ s.role=""; } if(s && s.code && !CUNL[c]){ try{ const d=await tryCourseCode(c, s.name, s.code); if(d){ s.role=LAST_ROLE; if(s.revoked) CPEND[c]=d; else CUNL[c]=d; } }catch(e){} } }
   setTimeout(()=>Object.keys(Object.assign({},CUNL,CPEND)).forEach(c=>syncCourse(c,true)),0);
 }
+/* Questions ratées, envoyées à part : un refus de la base ne bloque jamais la progression */
+async function wrongSend(ref,c){ const o={}; Object.entries(state.revW||{}).forEach(([k,n])=>{ const [x,i,q]=k.split("."); if(x===c && n>0) o[(+i+1)+"-"+(+q+1)]=Math.min(99,n); });
+  const j=JSON.stringify(o); if(j==="{}"||(state.revS||{})[c]===j) return; try{ await ref.child("wrong").set(o); state.revS=Object.assign({},state.revS,{[c]:j}); save(); }catch(e){} }
 /* Fiche de l'apprenant dans le registre en ligne (cours/<cours>/<clé>) : progression, téléphones, retrait d'accès */
 const cIsTrainerName = n => !!n && certNorm(n)===certNorm(CONFIG.formateur);
 async function syncCourse(c, force){
@@ -2593,6 +2606,7 @@ async function syncCourse(c, force){
     if(P.district && v.district!==String(P.district).slice(0,60)) up.district=String(P.district).slice(0,60);
     if((P.sex==="H"||P.sex==="F") && v.sex!==P.sex) up.sex=P.sex;
     await withTimeout(ref.update(up),12000);
+    wrongSend(ref,c);
   }catch(e){ /* hors ligne : on réessaiera plus tard */ }
 }
 const cIsDone = (c,i) => (cst(c).done||[]).includes(i);
@@ -2627,7 +2641,8 @@ function renderRevision(){
   if(!L.length) return wrap(`<h1>${T.none}</h1>${revKeys().length?foot():`<p>${T.empty}</p>`}<div class="actions"><button class="btn" data-go="ecole">${T.back}</button></div>`);
   let at=0, good=0;
   const step=()=>{ const k=L[at], [c,i,qi]=k.split("."), m=revMods(c)[+i], q=m.quiz[+qi], ord=shuffled(q.o.length);
-    wrap(`<p class="tnote" style="margin:0 0 6px">${T.q(at+1,L.length)} · ${c==="chine"?u().course:ctitle(c)}</p><section class="quiz" style="margin-top:0"><fieldset class="q" style="border:0;padding:0"><p><strong>${q.q}</strong></p>${ord.map(o=>`<label><input type="radio" name="rv" value="${o}"> <span>${q.o[o]}</span></label>`).join("")}</fieldset><button class="btn" id="rvC">${T.chk}</button><div class="result" id="rvR" aria-live="polite"></div></section>`);
+    wrap(`<p class="tnote" style="margin:0 0 6px">${T.q(at+1,L.length)} · ${c==="chine"?u().course:ctitle(c)}</p><section class="quiz" style="margin-top:0"><fieldset class="q" style="border:0;padding:0"><p><strong>${q.q}</strong> <button class="spk small" id="rvS" aria-label="${u().listen}">${SPK}</button></p>${ord.map(o=>`<label><input type="radio" name="rv" value="${o}"> <span>${q.o[o]}</span></label>`).join("")}</fieldset><button class="btn" id="rvC">${T.chk}</button><div class="result" id="rvR" aria-live="polite"></div></section>`);
+    document.getElementById("rvS").onclick=()=>speakText([q.q].concat(ord.map(o=>q.o[o])).join(". "));
     document.getElementById("rvC").onclick=()=>{ const s=app.querySelector('input[name="rv"]:checked'), r=document.getElementById("rvR"); if(!s){ r.textContent=T.pick; return; }
       const ok=+s.value===q.a, x=state.rev[k]; app.querySelectorAll('input[name="rv"]').forEach(y=>{ y.disabled=true; if(+y.value===q.a) y.parentElement.classList.add("right"); else if(y.checked) y.parentElement.classList.add("wrong"); });
       if(ok){ good++; x.b++; x.t=nowT()+DAY*(REV_D[x.b]||0); if(x.b>=4) x.b=4; } else { x.b=0; x.t=nowT()+DAY; state.revW=state.revW||{}; state.revW[k]=revWrong(k)+1; } save();
@@ -3032,6 +3047,7 @@ async function syncStudent(){
     state.profileDone = (snap.child("country").exists() && snap.child("sex").exists()) || !!(state.profile && state.profile.sex);
     save();
     await ref.update(up);
+    wrongSend(ref,"chine");
     startHeartbeat(ref);
     await pushSalle(key, Object.assign({}, snap.val()||{}, up)).catch(()=>{});
   }catch(e){ /* hors ligne : on garde le dernier statut connu */ }
@@ -3144,7 +3160,7 @@ async function loadCoursAdmin(){
     C=(await withTimeout(firebase.database().ref("cours").once("value"),20000)).val()||{};
     ST=(await withTimeout(firebase.database().ref("students").once("value"),20000)).val()||{};
   }catch(e){ box.innerHTML=`<p class="result">Lecture impossible : vérifiez la connexion et les règles de la base.</p>`; return; }
-  _gc=C;
+  _gc=C; relAdmin(C,ST);
   const ids=Object.keys(CLOCK), now=Date.now(), on=r=>r.status!=="revoked" && r.lastSeen && now-r.lastSeen<ONLINE_MS;
   const rowsOf=c=>Object.entries(C[c]||{}).map(([k,v])=>Object.assign({key:k},v||{}));
   const chine=Object.entries(ST||{}).map(([k,v])=>Object.assign({key:k},v||{}));
@@ -3212,6 +3228,26 @@ async function loadTrainersAdmin(){
     try{ await firebase.database().ref("formateurs/"+k+"/status").set(a); toast("Modification enregistrée."); loadTrainersAdmin(); }
     catch(e){ toast("Échec : vérifiez la connexion et les règles de la base."); } });
 }
+/* Qui relancer, où ils s'arrêtent, ce qu'ils ratent */
+let _relJ=7;
+function relAdmin(C,ST){ const box=document.getElementById("gRel"); if(!box) return; const now=Date.now(), log=admLog();
+  const nm=c=>(ADM_COURSES.find(x=>x[0]===c)||["",c])[1], all=[];
+  Object.values(ST||{}).forEach(r=>r&&all.push(Object.assign({_c:"chine",_n:NMOD},r))); Object.entries(C||{}).forEach(([c,o])=>Object.values(o||{}).forEach(r=>r&&all.push(Object.assign({_c:c,_n:Math.max(1,+r.nmods||10)},r))));
+  const run=all.filter(r=>r.name && !r.finishedAt && r.status!=="revoked").map(r=>Object.assign(r,{_p:Math.max(0,Math.min(r._n,+r.progress||0)),_j:Math.floor((now-(r.lastSeen||r.startedAt||now))/DAY)}));
+  const L=run.filter(r=>r._j>=_relJ).sort((a,b)=>b._p/b._n-a._p/a._n||b._j-a._j);
+  const tel=r=>{ const x=log.find(y=>y.c===r._c && y.t && certNorm(y.n)===certNorm(r.name)); let t=x?String(x.t).replace(/\D/g,""):""; return t.length===8?"235"+t:t; };
+  const msg=r=>`Bonjour ${r.name}, ici Winner Mindset Academy. `+(r._p===0?`Votre cours « ${nm(r._c)} » vous attend : le premier module prend environ vingt minutes.`:r._p>=r._n?`Vous avez réussi tous les modules du cours « ${nm(r._c)} ». Il ne vous reste que le quiz final pour obtenir votre attestation.`:`Vous avez déjà réussi ${r._p} module${r._p>1?"s":""} sur ${r._n} du cours « ${nm(r._c)} ». Le module ${r._p+1} est ouvert.`)+` Quelque chose vous bloque ? Répondez-moi ici, je vous aide. Vous pouvez aussi étudier sans internet : https://behididonatien-sys.github.io/formation-/`;
+  const at={}; run.filter(r=>r._j>=3).forEach(r=>{ const k=r._c+"|"+r._p; at[k]=at[k]||{c:r._c,p:r._p,n:r._n,k:0}; at[k].k++; });
+  const W={}; all.forEach(r=>Object.entries(r.wrong||{}).forEach(([k,n])=>{ const z=r._c+"|"+k; W[z]=W[z]||{c:r._c,k,p:0,n:0}; W[z].p++; W[z].n+=+n||0; }));
+  const qt=(c,k)=>{ const [m,q]=k.split("-").map(Number); let t=""; try{ const M=c==="chine"?(UNLOCKED?mods():null):(CUNL[c]&&CUNL[c].mods); t=M&&M[m-1]&&M[m-1].quiz[q-1]?M[m-1].quiz[q-1].q:""; }catch(e){} return `Module ${m}, question ${q}${t?" : "+t:""}`; };
+  const stop=x=>x.p===0?"n’ont pas commencé le module 1":x.p>=x.n?"attendent au quiz final":`arrêtés au module ${x.p+1}`;
+  box.innerHTML=`<label>Sans connexion depuis au moins<select class="field" id="relJ">${[3,7,14,30].map(j=>`<option value="${j}" ${j===_relJ?"selected":""}>${j} jours</option>`).join("")}</select></label>
+   <p><b>${L.length}</b> apprenant${L.length>1?"s":""} à relancer sur ${run.length} en cours. Ceux qui sont le plus près de finir sont en haut.</p>
+   <ul class="glist">${L.slice(0,30).map(r=>{ const t=tel(r); return `<li class="run"><div class="n">${esc(r.name)} <span class="tag run">${r._j} jours</span></div><div class="p">${esc(nm(r._c))} · ${r._p} module${r._p>1?"s":""} sur ${r._n}${r.city?" · "+esc(r.city):""}</div><div class="gact"><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${t}?text=${encodeURIComponent(msg(r))}">${t?"Relancer sur WhatsApp":"Relancer (choisir le contact)"}</a></div></li>`; }).join("")||`<li>Personne à relancer pour cette durée.</li>`}</ul>${L.length>30?`<p class="empty">Les 30 premiers sont affichés.</p>`:""}
+   <h3>Où ils s’arrêtent</h3>${Object.keys(at).length?`<div class="tscroll"><table class="gtab"><thead><tr><th>Cours</th><th>Ils sont</th><th>Apprenants</th></tr></thead><tbody>${Object.values(at).sort((a,b)=>b.k-a.k).slice(0,8).map(x=>`<tr><td>${esc(nm(x.c))}</td><td>${stop(x)}</td><td>${x.k}</td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">Aucun apprenant arrêté depuis 3 jours ou plus.</p>`}
+   <h3>Les questions les plus ratées</h3>${Object.keys(W).length?`<ul class="glist">${Object.values(W).sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,10).map(x=>`<li><div class="n">${esc(qt(x.c,x.k))}</div><div class="p">${esc(nm(x.c))} · ${x.p} apprenant${x.p>1?"s":""} · ${x.n} erreur${x.n>1?"s":""}</div></li>`).join("")}</ul><p class="empty">Si beaucoup d’apprenants ratent la même question, relisez la leçon ou la question.</p>`:`<p class="empty">Pas encore de données. Elles arrivent quand les apprenants font des quiz avec cette version.</p>`}`;
+  document.getElementById("relJ").onchange=e=>{ _relJ=+e.target.value; relAdmin(C,ST); };
+}
 /* Signature des attestations : toujours sur décision du formateur, jamais automatique */
 const _signed={};
 function certListAdmin(R){ const box=document.getElementById("gCertList"); if(!box) return; Object.assign(_signed,R.signed);
@@ -3267,6 +3303,7 @@ async function renderGestion(){
   document.getElementById("gOut").onclick=async()=>{ if(_gLive){ _gLive(); _gLive=null; } await a.signOut(); renderGestion(); };
   document.getElementById("gBody").innerHTML=`
     <p class="empty" id="gUpd">Chargement…</p>
+    <h2>Qui relancer</h2><div id="gRel"><p class="empty">Chargement…</p></div>
     <h2>Les formateurs</h2><div id="gTr"><p class="empty">Chargement…</p></div>
     <h2>Les 15 cours de l’Académie</h2><div id="gCours"><p class="empty">Chargement…</p></div>
     <h2>Registre des attestations</h2><p class="empty" id="gCerts">Mise à jour…</p><div id="gCertList"></div>
@@ -4045,9 +4082,9 @@ async function boot(){
    Un cours débloqué se télécharge sur le téléphone (toujours chiffré) ; la progression reste sur le téléphone
    et part vers le registre en ligne au retour du réseau. */
 const OFFT={
- fr:{dl:"Télécharger ce cours sur mon téléphone",dlS:"Pour lire et faire les quiz sans internet",run:"Téléchargement… gardez la page ouverte.",ok:"Cours téléchargé : il marche sans réseau",okS:"Votre progression partira quand le réseau reviendra",ko:"Le téléchargement a échoué. Vérifiez le réseau et la place libre, puis réessayez.",off:"Sans réseau : vos cours téléchargés marchent.",on:"Réseau revenu : envoi de votre progression.",vid:"Vous êtes sans réseau. Pour voir cette vidéo, connectez-vous à internet.",vidN:"Pour voir cette vidéo, il faut être connecté à internet.",csg:"📶 Étudier sans internet",csgS:"Les consignes en 5 étapes",sim:"🎮 Simulateur : négocier avec la Chine",simS:"500 000 FCFA à investir. Gagnerez-vous de l’argent ?",s_all:"Les simulateurs",s_boutique:"Simulateur : une boutique pendant un mois",s_projet:"Simulateur : un projet d’eau pendant un an",s_plainte:"Simulateur : une plainte à protéger",simsS:"Vous décidez, puis vous voyez le résultat"},
- en:{dl:"Download this course to my phone",dlS:"To read and take the quizzes without internet",run:"Downloading… keep this page open.",ok:"Course downloaded: it works offline",okS:"Your progress will be sent when the network returns",ko:"The download failed. Check the network and free space, then try again.",off:"Offline: your downloaded courses work.",on:"Back online: sending your progress.",vid:"You are offline. To watch this video, connect to the internet.",vidN:"You need an internet connection to watch this video.",csg:"📶 Study without internet",csgS:"The instructions in 5 steps",sim:"🎮 Simulator: negotiate with China",simS:"500,000 FCFA to invest. Will you make money?",s_all:"Simulators",s_boutique:"Simulator: a shop for one month",s_projet:"Simulator: a water project for one year",s_plainte:"Simulator: a complaint to protect",simsS:"You decide, then you see the result"},
- ar:{dl:"تنزيل هذه الدورة على هاتفي",dlS:"للقراءة والاختبارات دون إنترنت",run:"جارٍ التنزيل… أبقِ الصفحة مفتوحة.",ok:"تم تنزيل الدورة: تعمل دون شبكة",okS:"سيُرسل تقدمك عند عودة الشبكة",ko:"فشل التنزيل. تحقق من الشبكة والمساحة ثم أعد المحاولة.",off:"دون شبكة: دوراتك المنزّلة تعمل.",on:"عادت الشبكة: جارٍ إرسال تقدمك.",vid:"أنت دون شبكة. لمشاهدة هذا الفيديو اتصل بالإنترنت.",vidN:"لمشاهدة هذا الفيديو يجب الاتصال بالإنترنت.",csg:"📶 الدراسة دون إنترنت",csgS:"التعليمات في 5 خطوات",sim:"🎮 محاكٍ: التفاوض مع الصين",simS:"500 000 فرنك للاستثمار. هل ستربح؟",s_all:"المحاكيات",s_boutique:"محاكٍ: دكان لمدة شهر",s_projet:"محاكٍ: مشروع مياه لمدة سنة",s_plainte:"محاكٍ: شكوى يجب حمايتها",simsS:"أنت تقرر ثم ترى النتيجة"}};
+ fr:{dl:"Télécharger ce cours sur mon téléphone",dlS:"Pour lire et faire les quiz sans internet",run:"Téléchargement… gardez la page ouverte.",ok:"Cours téléchargé : il marche sans réseau",okS:"Votre progression partira quand le réseau reviendra",ko:"Le téléchargement a échoué. Vérifiez le réseau et la place libre, puis réessayez.",off:"Sans réseau : vos cours téléchargés marchent.",on:"Réseau revenu : envoi de votre progression.",vid:"Vous êtes sans réseau. Pour voir cette vidéo, connectez-vous à internet.",vidN:"Pour voir cette vidéo, il faut être connecté à internet.",csg:"📶 Étudier sans internet",csgS:"Les consignes en 5 étapes",sim:"🎮 Simulateur : négocier avec la Chine",simS:"500 000 FCFA à investir. Gagnerez-vous de l’argent ?",ttsT:"Pendant la lecture, touchez une phrase pour reprendre à cet endroit.",ttsS:["Lent","Normal","Rapide","Vitesse de lecture"],s_all:"Les simulateurs",s_boutique:"Simulateur : une boutique pendant un mois",s_projet:"Simulateur : un projet d’eau pendant un an",s_plainte:"Simulateur : une plainte à protéger",simsS:"Vous décidez, puis vous voyez le résultat"},
+ en:{dl:"Download this course to my phone",dlS:"To read and take the quizzes without internet",run:"Downloading… keep this page open.",ok:"Course downloaded: it works offline",okS:"Your progress will be sent when the network returns",ko:"The download failed. Check the network and free space, then try again.",off:"Offline: your downloaded courses work.",on:"Back online: sending your progress.",vid:"You are offline. To watch this video, connect to the internet.",vidN:"You need an internet connection to watch this video.",csg:"📶 Study without internet",csgS:"The instructions in 5 steps",sim:"🎮 Simulator: negotiate with China",simS:"500,000 FCFA to invest. Will you make money?",ttsT:"While it reads, tap a sentence to continue from there.",ttsS:["Slow","Normal","Fast","Reading speed"],s_all:"Simulators",s_boutique:"Simulator: a shop for one month",s_projet:"Simulator: a water project for one year",s_plainte:"Simulator: a complaint to protect",simsS:"You decide, then you see the result"},
+ ar:{dl:"تنزيل هذه الدورة على هاتفي",dlS:"للقراءة والاختبارات دون إنترنت",run:"جارٍ التنزيل… أبقِ الصفحة مفتوحة.",ok:"تم تنزيل الدورة: تعمل دون شبكة",okS:"سيُرسل تقدمك عند عودة الشبكة",ko:"فشل التنزيل. تحقق من الشبكة والمساحة ثم أعد المحاولة.",off:"دون شبكة: دوراتك المنزّلة تعمل.",on:"عادت الشبكة: جارٍ إرسال تقدمك.",vid:"أنت دون شبكة. لمشاهدة هذا الفيديو اتصل بالإنترنت.",vidN:"لمشاهدة هذا الفيديو يجب الاتصال بالإنترنت.",csg:"📶 الدراسة دون إنترنت",csgS:"التعليمات في 5 خطوات",sim:"🎮 محاكٍ: التفاوض مع الصين",simS:"500 000 فرنك للاستثمار. هل ستربح؟",ttsT:"أثناء القراءة المس جملة للمتابعة من ذلك المكان.",ttsS:["بطيء","عادي","سريع","سرعة القراءة"],s_all:"المحاكيات",s_boutique:"محاكٍ: دكان لمدة شهر",s_projet:"محاكٍ: مشروع مياه لمدة سنة",s_plainte:"محاكٍ: شكوى يجب حمايتها",simsS:"أنت تقرر ثم ترى النتيجة"}};
 const ot=()=>OFFT[state.uilang]||OFFT.fr, OFF_ON="serviceWorker" in navigator && "caches" in window && /^https?:$/.test(location.protocol);
 const csgLink=()=>`<a class="space csg" href="consignes.html"><span class="t">${ot().csg}</span><span class="s">${ot().csgS}</span></a>`, OFFP=new URL("./",location.href).pathname, CDATA="wma-data:"+OFFP, CLIBS="wma-libs:"+OFFP;
 const offObj=c=>c==="chine"?LOCKED:CLOCK[c];
