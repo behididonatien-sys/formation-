@@ -3,7 +3,7 @@
    - cours (adresse avec ?v=) et images : version gardée d'abord
    - Firebase (données des apprenants) : jamais gardé ici */
 const P=":"+new URL("./",self.location.href).pathname, SHELL="wma-shell"+P, DATA="wma-data"+P, LIBS="wma-libs"+P;
-const CORE=["./","manifest.webmanifest","icon-192.png","simulateur.html","consignes.html"];
+const CORE=["./","manifest.webmanifest","icon-192.png","simulateur.html","consignes.html","simulateurs.html"];
 self.addEventListener("install",e=>{ e.waitUntil(caches.open(SHELL).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())); });
 self.addEventListener("activate",e=>{ e.waitUntil(self.clients.claim()); });
 async function firstCache(req,name,key){
