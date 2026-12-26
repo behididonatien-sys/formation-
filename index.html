@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"></noscript>
 <style>
-#offbar{background:#FECB00;color:#1B1400;text-align:center;font-weight:700;padding:8px 14px;font-size:16px}.vnote{margin:0;padding:9px 14px;font-size:16px;line-height:1.4;color:var(--muted)}.vnote.off{background:#FECB00;color:#1B1400;font-weight:700}.space.offb:disabled{opacity:1;cursor:default}a.space{text-decoration:none;box-sizing:border-box}
+#offbar{background:#FECB00;color:#1B1400;text-align:center;font-weight:700;padding:8px 14px;font-size:16px}.tts-on{background:color-mix(in srgb,#FECB00 38%,transparent);border-radius:6px;box-shadow:0 0 0 5px color-mix(in srgb,#FECB00 38%,transparent)}tr.tts-on{box-shadow:none}.phask{font-weight:400;border:2px solid var(--red);border-radius:12px;padding:4px 16px 14px}.phask h3{color:var(--red)}.glist li.alerte{border-inline-start:6px solid #C60C30;background:color-mix(in srgb,#C60C30 9%,var(--surface));padding-inline-start:12px}.alerteT{background:#C60C30;color:#fff;border-radius:12px;padding:12px 16px;font-weight:700}.phl{border-top:1px solid var(--line);padding:9px 0}.phl .gact{margin-top:8px}.space.susp{border-color:#C60C30}.tag.rouge{background:#C60C30;color:#fff}.vnote{margin:0;padding:9px 14px;font-size:16px;line-height:1.4;color:var(--muted)}.vnote.off{background:#FECB00;color:#1B1400;font-weight:700}.space.offb:disabled{opacity:1;cursor:default}a.space{text-decoration:none;box-sizing:border-box}
 :root{
   --bg:#EEF2F8; --surface:#FFFFFF; --ink:#002664; --muted:#4F5D78;
   --accent:#FECB00; --accent-ink:#1B1400; --line:#C8D2E3; --red:#C60C30; --wm-blue:#002664; --ok:#2F7D4F; --ok-bg:#E3F1E7;
@@ -988,16 +988,19 @@ function voicesReady(){ return new Promise(res=>{ if(!TTS_OK) return res([]); le
 const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent||"");
 /* Sur ordinateur / projecteur : si aucune voix de la langue choisie n'existe, on ne lit pas (sinon la voix anglaise par défaut lit le texte) */
 function noVoiceBlock(all, voice){ return !voice && all.length>0 && !IS_MOBILE; }
-function stopSpeech(){ if(TTS_OK){ try{ speechSynthesis.cancel(); }catch(e){} } ttsState="idle"; }
+let _tq=null;
+function ttsMark(el){ document.querySelectorAll(".tts-on").forEach(x=>x.classList.remove("tts-on")); if(el){ el.classList.add("tts-on"); const r=el.getBoundingClientRect(); if(r.top<130||r.bottom>innerHeight-90) el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); } }
+function stopSpeech(){ if(_tq) _tq.id=0; _tq=null; ttsMark(null); if(TTS_OK){ try{ speechSynthesis.cancel(); }catch(e){} } ttsState="idle"; }
 function lessonSentences(){
   const art = app.querySelector("article .lesson"); if(!art) return [];
   const out = [];
   art.querySelectorAll("h1,h2,h3,p,li,blockquote,tr,.note,.exercise").forEach(el=>{
+    if(el.closest(".vnote,video") || (el.parentElement && el.parentElement.closest("li,blockquote,tr,.note,.exercise,p") && art.contains(el.parentElement.closest("li,blockquote,tr,.note,.exercise,p")))) return;
     let t = el.tagName==="TR" ? [...el.children].map(td=>td.textContent.trim()).join(". ") : el.textContent;
     t = t.replace(/\s+/g," ").replace(/→/g,", ").trim();
     if(state.uilang==="fr") t = t.replace(/×/g," fois ").replace(/m³/g," mètres cubes");
     if(state.uilang==="en") t = t.replace(/×/g," by ").replace(/m³/g," cubic metres");
-    if(t) t.split(/(?<=[.!?؟;:])\s+/).forEach(s=>{ if(s.trim()) out.push(s.trim()); });
+    if(t) t.split(/(?<=[.!?؟;:])\s+/).forEach(s=>{ if(s.trim()) out.push({t:s.trim(),el}); });
   });
   return out;
 }
@@ -1011,23 +1014,30 @@ function setTts(mode){
 }
 async function playSpeech(){
   if(!TTS_OK){ toast(u().noTts); return; }
-  if(ttsState==="playing"){ speechSynthesis.pause(); ttsState="paused"; setTts("paused"); return; }
-  if(ttsState==="paused"){ speechSynthesis.resume(); ttsState="playing"; setTts("playing"); return; }
+  if(ttsState==="playing"){ _tq.id=0; speechSynthesis.cancel(); ttsState="paused"; setTts("paused"); return; }
+  if(ttsState==="paused" && _tq){ ttsState="playing"; setTts("playing"); return ttsNext(); }
   const parts = lessonSentences(); if(!parts.length) return;
   const code = TTS_FORCE || u().tts;
   const allV = await voicesReady(), voice = pickVoice(code);
   if(noVoiceBlock(allV, voice)){ toast(u().noVoice); return; }
-  const langTag = {fr:"fr-FR",en:"en-GB",ar:"ar-SA"}[code];
   speechSynthesis.cancel();
-  parts.forEach((p,k)=>{
-    const ut = new SpeechSynthesisUtterance(p);
-    ut.lang = voice ? voice.lang : langTag; if(voice) ut.voice = voice; ut.rate = {en:0.78, fr:0.85, ar:0.82}[code];
-    if(k===parts.length-1) ut.onend = ()=>{ ttsState="idle"; setTts("idle"); };
-    speechSynthesis.speak(ut);
-  });
-  ttsState="playing"; setTts("playing");
+  _tq={parts, i:0, code, voice, bad:0, id:0};
+  ttsState="playing"; setTts("playing"); ttsNext();
   if(!voice) toast(u().noVoice);
 }
+/* Vitesse choisie par l'apprenant, gardée sur le téléphone */
+const TTS_V=[0.8,1,1.25], ttsV=()=>TTS_V.includes(state.ttsV)?state.ttsV:1;
+function ttsNext(){ const q=_tq; if(!q||ttsState!=="playing") return;
+  if(q.i>=q.parts.length){ stopSpeech(); setTts("idle"); return; }
+  const {t,el}=q.parts[q.i], id=q.id=Math.random(), ut=new SpeechSynthesisUtterance(t); _tq.ut=ut;
+  ut.lang = q.voice ? q.voice.lang : {fr:"fr-FR",en:"en-GB",ar:"ar-SA"}[q.code]; if(q.voice) ut.voice=q.voice; ut.rate={en:0.78, fr:0.85, ar:0.82}[q.code]*ttsV();
+  ut.onend=()=>{ if(_tq!==q||q.id!==id) return; q.bad=0; q.i++; ttsNext(); };
+  ut.onerror=()=>{ if(_tq!==q||q.id!==id) return; if(++q.bad>2){ stopSpeech(); setTts("idle"); toast(u().noVoice); return; } q.i++; ttsNext(); };
+  ttsMark(el); speechSynthesis.speak(ut); }
+function ttsJump(el){ const q=_tq; if(!q) return; const k=q.parts.findIndex(x=>x.el===el||x.el.contains(el)); if(k<0) return; q.id=0; speechSynthesis.cancel(); q.i=k; ttsState="playing"; setTts("playing"); setTimeout(ttsNext,60); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-ttsv]");
+  if(b){ state.ttsV=+b.dataset.ttsv; save(); document.querySelectorAll("[data-ttsv]").forEach(x=>x.setAttribute("aria-pressed",x===b)); if(_tq&&ttsState==="playing"){ _tq.id=0; speechSynthesis.cancel(); setTimeout(ttsNext,60); } return; }
+  if(_tq && e.target.closest && e.target.closest("article .lesson") && !e.target.closest("a,button,summary,video,input,label")) ttsJump(e.target); });
 async function speakText(t){
   if(!TTS_OK){ toast(u().noTts); return; }
   stopSpeech(); setTts("idle");
@@ -1045,8 +1055,8 @@ function audioBlock(key){
   const rec = state.uilang!=="en" && a ? `<audio controls preload="none" src="${a}" style="width:100%;margin-top:10px"></audio>` : "";
   return `<div class="audio noprint"><div class="spkrow">
     <button class="spk" id="ttsPlay" aria-label="${u().listen}">${SPK}</button>
-    <div class="spktxt"><strong id="ttsLabel">${u().listen}</strong><span class="empty">${TTS_OK ? u().listenNote : u().noTts}</span></div>
-    <button class="stopb" id="ttsStop" aria-label="${u().stop}">■</button></div>${rec}</div>
+    <div class="spktxt"><strong id="ttsLabel">${u().listen}</strong><span class="empty">${TTS_OK ? u().listenNote+" "+ot().ttsT : u().noTts}</span></div>
+    <button class="stopb" id="ttsStop" aria-label="${u().stop}">■</button></div>${TTS_OK?`<div class="row" role="group" aria-label="${ot().ttsS[3]}">${TTS_V.map((x,k)=>`<button data-ttsv="${x}" aria-pressed="${ttsV()===x}">${ot().ttsS[k]}</button>`).join("")}</div>`:""}${rec}</div>
     <button class="fab noprint" id="ttsFab" aria-label="${u().listen}">${SPK}</button>`;
 }
 function bindAudio(){
@@ -1193,7 +1203,9 @@ function renderEcole(){
     <div class="stats">${E.stats.map(x=>`<span>${x}</span>`).join("")}</div>
     <button class="ctybtn" data-go="pays">${flag(COUNTRY3[cty()].prof)}${R().countryNow(ctyName())}${userCity()&&userCity()!=="-" ? " · "+esc(cityLabel(userCity())) : ""} · <u>${R().change}</u></button>
   </section>
+  ${revCard()}
   ${csgLink()}
+  ${simsLink("")}
   <div class="ecobtns"><button class="btn ghost" data-go="academie">${E.pres}</button><button class="btn ghost" data-go="nos-formateurs">${E.trainers}</button></div>
   <div class="ecobtns two"><button class="btn ghost" data-go="programme">${(PGL[L]||PGL.fr).btn}</button><button class="btn ghost" data-go="equipe">${(EQ[L]||EQ.fr).team}</button><button class="btn ghost" data-go="realisations">${(EQ[L]||EQ.fr).ach}</button><button class="btn ghost" data-go="strategies">${(EQ[L]||EQ.fr).str}</button><button class="btn ghost" data-go="pratiques">🛠️ ${(PRAT[L]||PRAT.fr).btn}</button><button class="btn ghost" data-go="partenaires">🤝 ${(PARTL[L]||PARTL.fr).btn}</button></div>
   <div class="startbox"><h2>${E.catTitle}</h2><p>${E.catSub}</p></div>
@@ -1438,7 +1450,7 @@ function renderCoursePage(id){
 /* Parcours d'ouverture obligatoire : langue → pays → ville → bienvenue → présentation → cours */
 const JSTEPS=["langue","pays","ville","bienvenue","presentation"];
 let JIDX=0, JDONE=false;
-const JSPECIAL=/^(verifier|espace-formateur|gestion)/;
+const JSPECIAL=/^(verifier|espace-formateur|gestion|suspects)/;
 function renderLangChoice(){
   homeBtn.hidden = true; document.body.classList.add("jlang");
   app.innerHTML = `<section class="langpick only"><div class="langs">
@@ -1513,6 +1525,7 @@ function renderHome(){
     <button class="ctybtn" data-go="pays">${flag(COUNTRY3[cty()].prof)}${R().countryNow(ctyName())}${userCity()&&userCity()!=="-" ? " · "+esc(cityLabel(userCity())) : ""} · <u>${R().change}</u></button>
     ${UNLOCKED ? "" : `<button class="btn unlockbig" data-go="inscription">${pu().unlockBtn}</button>`}
   </section>
+  ${revCard()}
   ${UNLOCKED ? offBtn("chine") : ""}
   ${csgLink()}
   <a class="space simlink" href="simulateur.html"><span class="t">${ot().sim}</span><span class="s">${ot().simS}</span></a>
@@ -1640,6 +1653,7 @@ function renderModule(i){
         <button class="btn ghost" data-go="accueil">${U.back}</button></div>`;
       res.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
     } else {
+      if(!isPassed(i)) revMiss("chine",i,wrong);
       wrong.forEach(qi=>{ ver[qi]=1-ver[qi]; drawQ(qi,true); });
       res.textContent = U.retry(wrong.length);
       document.getElementById("qf"+wrong[0]).scrollIntoView({behavior:"smooth",block:"start"});
@@ -2043,13 +2057,13 @@ async function drawCertificate(name, ymd, opt){
   text(course,W/2,346,fit(course,/[\u0600-\u06FF]/.test(course)?"600 {s}px "+ARF:"{s}px "+CIN,17,640),NAVY);
   text((opt&&opt.details)||T.details,W/2,366,AR?"13px "+ARF:"13px "+GAR,GREY);
   const id=(opt&&opt.cid)?certIdC(name,ymd,opt.cid):certId(name,ymd), date=fmtDate(ymdToDate(ymd));
-  const vurl=location.href.split("#")[0]+"#verifier?id="+encodeURIComponent(id)+"&n="+encodeURIComponent(name);
-  if(window.qrcode){ const q=qrcode(0,"M"); q.addData(vurl); q.make(); const n=q.getModuleCount(), cs=64/(n+2);
-    c.fillStyle="#fff"; c.fillRect(70,469,64,64); c.fillStyle=NAVY;
-    for(let r=0;r<n;r++) for(let k=0;k<n;k++) if(q.isDark(r,k)) c.fillRect(70+(k+1)*cs,469+(r+1)*cs,cs+0.05,cs+0.05); }
+  const sigv=await certSigFor(id,name), vurl=certUrl(id,name,sigv);
+  if(window.qrcode){ const q=qrcode(0,sigv?"L":"M"); q.addData(vurl); q.make(); const n=q.getModuleCount(), qs=sigv?96:64, qx=sigv?42:70, qy=sigv?445:469, cs=qs/(n+2);
+    c.fillStyle="#fff"; c.fillRect(qx,qy,qs,qs); c.fillStyle="#000";
+    for(let r=0;r<n;r++) for(let k=0;k<n;k++) if(q.isDark(r,k)) c.fillRect(qx+(k+1)*cs,qy+(r+1)*cs,cs+0.05,cs+0.05); }
   text(T.issued(date),144,483,AR?"12px "+ARF:"12px "+GAR,INK,"left");
   text(T.num+" "+id,144,499,"11px "+GAR,GREY,"left");
-  text(T.scan,144,514,AR?"11px "+ARF:"11px "+GAR,GREY,"left");
+  text(sigv?sgt().scan:T.scan,144,514,AR?"11px "+ARF:"11px "+GAR,GREY,"left");
   const cx=W/2, cy=495, r=38; c.fillStyle=GOLD;
   for(let i=0;i<36;i++){ const a=2*Math.PI*i/36; c.beginPath(); c.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),5,0,2*Math.PI); c.fill(); }
   c.beginPath(); c.arc(cx,cy,r,0,2*Math.PI); c.fill();
@@ -2062,7 +2076,7 @@ async function drawCertificate(name, ymd, opt){
   c.strokeStyle=INK; c.lineWidth=0.6; c.beginPath(); c.moveTo(W-270,497); c.lineTo(W-80,497); c.stroke();
   text(CONFIG.formateur,W-175,513,"13px "+GAR,INK);
   text(T.role,W-175,528,AR?"11px "+ARF:"italic 11px "+GAR,GREY);
-  return {canvas:cv, id};
+  return {canvas:cv, id, sig:sigv};
 }
 
 function certFileName(id){ return "Certificat_"+id; }
@@ -2095,10 +2109,10 @@ async function renderCert(){
     </div>
   </article>`;
   window.scrollTo(0,0);
-  const {canvas, id} = await drawCertificate(name, state.certDate);
+  const {canvas, id, sig} = await drawCertificate(name, state.certDate);
   if(location.hash!=="#certificat") return;
   const img=document.getElementById("certImg"); img.src=canvas.toDataURL("image/png"); img.hidden=false;
-  document.getElementById("certWait").hidden=true; document.getElementById("certAct").hidden=false;
+  { const w=document.getElementById("certWait"); w.className="tnote"; w.textContent=sig?sgt().yes:sgt().wait; } document.getElementById("certAct").hidden=false;
   const blob=()=>new Promise(r=>canvas.toBlob(r,"image/png"));
   document.getElementById("cImg").onclick=async()=>{ const b=await blob(); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=certFileName(id)+".png"; document.body.appendChild(a); a.click(); a.remove(); markCertDl(); };
   document.getElementById("cPdf").onclick=async()=>{
@@ -2147,7 +2161,20 @@ function renderVerify(h){
     if(cc && !CLOCK[cc]){ box.textContent=T.vBad; box.classList.add("bad"); return; }
     const good = cc ? certIdC(name,ymd,cc)===id : certId(name,ymd)===id;
     if(!good){ box.textContent=T.vBad; box.classList.add("bad"); return; }
-    const V=VREG[state.uilang]||VREG.fr, course=cc?ctitle(cc):U.course;
+    const V=VREG[state.uilang]||VREG.fr, course=cc?ctitle(cc):U.course, G=sgt();
+    const s=(certNorm(name)===certNorm(p.get("n")||"") && id===String(p.get("id")||"").toUpperCase()) ? p.get("s") : "";
+    if(s){
+      const ln=t=>{ const e=document.createElement("div"); e.textContent=t; box.appendChild(e); return e; };
+      if(!await certSigOK(id,name,s)){ box.textContent=G.bad; box.classList.add("bad"); return; }
+      box.textContent=""; box.classList.add("ok"); ln("✓ "+G.sig); ln(T.vOk(name, fmtDate(ymdToDate(ymd)), course));
+      const st=cc?((state.acad||{})[cc]||{}):{name:state.access&&state.access.name,certDate:state.certDate};
+      if(st.name && certNorm(st.name)===certNorm(name) && st.certDate===ymd){ state.csig=Object.assign({},state.csig,{[id]:s}); save(); ln(G.kept); }
+      const w=ln(V.checking);
+      try{ await withTimeout(fbUser(),12000); const v=(await withTimeout(firebase.database().ref("certs/"+id).once("value"),12000)).val();
+        if(v){ w.textContent="✓ "+G.reg; } else { box.textContent=G.gone; box.classList.remove("ok"); box.classList.add("bad"); } }
+      catch(e){ w.textContent=G.noreg; }
+      return;
+    }
     box.textContent=V.checking;
     try{
       await withTimeout(fbUser(),12000);
@@ -2227,6 +2254,23 @@ async function sigSign(course, name, body){
     _sigKey=await crypto.subtle.importKey("pkcs8", p8, {name:"ECDSA",namedCurve:"P-256"}, false, ["sign"]); }
   return new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"}, _sigKey, sigMsg(course,name,body)));
 }
+/* Attestations signées : le formateur signe « numéro + nom » ; n'importe qui peut vérifier, même sans réseau */
+const certMsg=(id,name)=>new TextEncoder().encode("wma-cert1|"+id+"|"+certNorm(name));
+const b64u=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+async function certSigOK(id,name,s){ try{ const b=b64d(String(s).replace(/-/g,"+").replace(/_/g,"/").padEnd(88,"=")); if(b.length!==64) return false;
+  if(!_sigPub) _sigPub=await crypto.subtle.importKey("raw", b64d(SIGN_PUB), {name:"ECDSA",namedCurve:"P-256"}, false, ["verify"]);
+  return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"}, _sigPub, b, certMsg(id,name)); }catch(e){ return false; } }
+async function certSign(id,name){ await sigSign("",name,new Uint8Array(1)); return b64u(new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"}, _sigKey, certMsg(id,name)))); }
+/* Côté apprenant : signature gardée sur le téléphone, sinon cherchée dans le registre */
+async function certSigFor(id,name){ const k=(state.csig||{})[id]; if(k && await certSigOK(id,name,k)) return k;
+  if(navigator.onLine===false) return "";
+  try{ await withTimeout(fbUser(),6000); const s=(await withTimeout(firebase.database().ref("certs/"+id+"/s").once("value"),6000)).val();
+    if(s && await certSigOK(id,name,s)){ state.csig=Object.assign({},state.csig,{[id]:s}); save(); return s; } }catch(e){} return ""; }
+const certUrl=(id,name,s)=>location.href.split("#")[0]+"#verifier?id="+encodeURIComponent(id)+"&n="+encodeURIComponent(name)+(s?"&s="+s:"");
+const SGT={fr:{scan:"Signature numérique : scannez pour vérifier",sig:"Signature numérique vérifiée",reg:"Inscrite dans le registre de l’Académie",noreg:"Registre non consulté : pas de connexion internet. La signature suffit à prouver que l’Académie a délivré cette attestation.",gone:"La signature est vraie, mais cette attestation n’est plus inscrite dans le registre de l’Académie. Contactez l’Académie au +235 63 57 53 81.",bad:"Fausse signature : cette attestation n’a pas été délivrée par Winner Mindset Academy sous ce nom et ce numéro.",wait:"Votre attestation n’est pas encore signée par le formateur. Elle est déjà utilisable ; la signature s’ajoutera ici dès qu’il l’aura faite.",yes:"✓ Attestation signée par l’Académie. Son QR code se vérifie même sans internet.",kept:"La signature est ajoutée à votre attestation. Ouvrez-la et téléchargez-la à nouveau."},
+en:{scan:"Digital signature: scan to verify",sig:"Digital signature verified",reg:"Recorded in the Academy’s register",noreg:"Register not checked: no internet connection. The signature is enough to prove that the Academy issued this certificate.",gone:"The signature is genuine, but this certificate is no longer in the Academy’s register. Contact the Academy on +235 63 57 53 81.",bad:"False signature: this certificate was not issued by Winner Mindset Academy under this name and number.",wait:"The trainer has not signed your certificate yet. You can already use it; the signature will appear here once it is done.",yes:"✓ Certificate signed by the Academy. Its QR code can be verified even without internet.",kept:"The signature has been added to your certificate. Open it and download it again."},
+ar:{scan:"توقيع رقمي: امسح الرمز للتحقق",sig:"تم التحقق من التوقيع الرقمي",reg:"مسجّلة في سجل الأكاديمية",noreg:"لم يُراجع السجل لعدم وجود إنترنت. التوقيع يكفي لإثبات أن الأكاديمية أصدرت هذه الشهادة.",gone:"التوقيع صحيح، لكن هذه الشهادة لم تعد مسجّلة في سجل الأكاديمية. تواصل مع الأكاديمية على ‎+235 63 57 53 81.",bad:"توقيع مزيّف: لم تُصدر أكاديمية وينر مايندسيت هذه الشهادة بهذا الاسم وهذا الرقم.",wait:"لم يوقّع المدرب شهادتك بعد. يمكنك استعمالها الآن، وسيظهر التوقيع هنا بعد إتمامه.",yes:"✓ شهادة موقّعة من الأكاديمية. يمكن التحقق من رمزها حتى دون إنترنت.",kept:"أُضيف التوقيع إلى شهادتك. افتحها ونزّلها من جديد."}};
+const sgt=()=>SGT[state.uilang]||SGT.fr;
 let LAST_ROLE = "";
 async function roleOf(course, name, b){ if(await sigOK(course, name, b)) return "a"; if(await sigOK(course+"#f", name, b)) return "f"; return ""; }
 async function signedCode(course, name, body){
@@ -2331,10 +2375,11 @@ function renderPay(){
     <h2>${P.step3}</h2>
     <section class="codebox" id="haveCode">
       <h2>${P.haveCode}</h2>
-      <label>${P.nameExact}<input class="field" id="cName"></label>
-      <label>${P.code}<input class="field" id="cCode" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"></label>
+      <label>${P.nameExact}<input class="field" id="cName" value="${esc(((state.phw||{}).chine||{}).name||"")}"></label>
+      <label>${P.code}<input class="field" id="cCode" dir="ltr" autocapitalize="characters" autocomplete="off" value="${esc(((state.phw||{}).chine||{}).code||"")}" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"></label>
+      <p class="tnote" style="margin:12px 0">🔒 ${pht().rule}</p>
       <button class="btn" id="cGo">${P.unlock}</button>
-      <p class="result" id="cRes" aria-live="polite"></p>
+      <div class="result" id="cRes" aria-live="polite"></div>
     </section>
   </article>`;
   app.querySelectorAll("[data-num]").forEach(b=>b.onclick=()=>{ copyQuiet(b.dataset.num.replace(/\s/g,"")); toast(P.copiedNum); });
@@ -2378,7 +2423,9 @@ function renderPay(){
       try{ await withTimeout(fbUser(),20000); step="read"; st=(await withTimeout(firebase.database().ref("students/"+stuKey(name,code)+"/status").once("value"),20000)).val(); }
       catch(e){ res.textContent=unlockErr(e, step); return; }
       if(st==="revoked"){ res.textContent=R().codeRevoked; return; }
+      try{ if(await phStop("chine",name,code,res)) return; }catch(e){ res.textContent=unlockErr(e,"read"); return; }
     }
+    if(state.phw) delete state.phw.chine;
     UNLOCKED=data; state.access={name, code, role}; state.name=name; state.revoked=false; save();
     toast(P.ok); go("accueil"); syncStudent(); syncTrainer(true); startTrainerBeat();
   };
@@ -2531,6 +2578,45 @@ async function restoreCourses(){
   for(const c of Object.keys(CLOCK)){ const s=(state.acad||{})[c]; if(s){ s.role=""; } if(s && s.code && !CUNL[c]){ try{ const d=await tryCourseCode(c, s.name, s.code); if(d){ s.role=LAST_ROLE; if(s.revoked) CPEND[c]=d; else CUNL[c]=d; } }catch(e){} } }
   setTimeout(()=>Object.keys(Object.assign({},CUNL,CPEND)).forEach(c=>syncCourse(c,true)),0);
 }
+/* UN CODE = UN TÉLÉPHONE
+   phones/<cours>/<clé>/<téléphone> : lisible par le formateur et par ce téléphone seulement ; « st » (ok / no) est écrit par le formateur.
+   Si les règles de la base ne connaissent pas encore cette partie, rien n'est bloqué. */
+const PHT={fr:{rule:"Un code sert sur un seul téléphone. Votre ville, votre quartier et le type de téléphone sont envoyés au formateur pour protéger votre code.",t:"Ce code est déjà ouvert sur un autre téléphone",p:"Si c’est votre nouveau téléphone, demandez l’autorisation au formateur. Si quelqu’un vous a donné ce code, il ne marchera pas : chaque apprenant a son propre code.",n:"Votre nom complet",w:"Votre numéro WhatsApp",v:"Ville",q:"Quartier",b:"Demander l’autorisation",fill:"Remplissez toutes les cases.",sent:"Demande envoyée au formateur. Quand il aura accepté, revenez ici et touchez « Débloquer ».",wait:"Le formateur n’a pas encore répondu à votre demande. Réessayez plus tard.",no:"Le formateur a refusé ce téléphone pour ce code. Contactez l’Académie au +235 63 57 53 81.",ko:"L’envoi a échoué. Vérifiez le réseau, puis réessayez."},
+en:{rule:"One code works on one phone only. Your town, area and type of phone are sent to the trainer to protect your code.",t:"This code is already open on another phone",p:"If this is your new phone, ask the trainer for permission. If someone gave you this code, it will not work: each learner has their own code.",n:"Your full name",w:"Your WhatsApp number",v:"Town",q:"Area",b:"Ask for permission",fill:"Fill in every box.",sent:"Request sent to the trainer. Once it is accepted, come back here and tap “Unlock”.",wait:"The trainer has not answered your request yet. Try again later.",no:"The trainer refused this phone for this code. Contact the Academy on +235 63 57 53 81.",ko:"Sending failed. Check the network, then try again."},
+ar:{rule:"الرمز يعمل على هاتف واحد فقط. تُرسل مدينتك وحيّك ونوع هاتفك إلى المدرب لحماية رمزك.",t:"هذا الرمز مفتوح على هاتف آخر",p:"إذا كان هذا هاتفك الجديد فاطلب الإذن من المدرب. وإذا أعطاك شخص هذا الرمز فلن يعمل: لكل متعلم رمزه الخاص.",n:"اسمك الكامل",w:"رقم واتساب",v:"المدينة",q:"الحي",b:"طلب الإذن",fill:"املأ كل الخانات.",sent:"أُرسل الطلب إلى المدرب. بعد القبول عد إلى هنا والمس زر فتح الدورة.",wait:"لم يردّ المدرب على طلبك بعد. حاول لاحقًا.",no:"رفض المدرب هذا الهاتف لهذا الرمز. تواصل مع الأكاديمية على ‎+235 63 57 53 81.",ko:"فشل الإرسال. تحقق من الشبكة ثم أعد المحاولة."}};
+const pht=()=>PHT[state.uilang]||PHT.fr;
+const phModel=()=>{ const a=navigator.userAgent||"", m=a.match(/Android [\d.]+; ([^;)]+)/); return (/iPhone/.test(a)?"iPhone":/iPad/.test(a)?"iPad":/Android/.test(a)?"Android"+(m&&m[1].trim()!=="K"?" "+m[1].replace(/ Build.*/,"").trim():""):"Ordinateur").slice(0,40); };
+const phRef=(c,k,uid)=>firebase.database().ref("phones/"+c+"/"+k+"/"+uid);
+const phInfo=(o)=>{ const P=state.profile||{}, S=(x,n)=>String(x||"").slice(0,n), e={t:Date.now(), m:phModel(), country:S(P.country||(COUNTRY3[cty()]||{}).prof,60), city:S(P.city||(userCity()==="-"?"":userCity()),60), district:S(P.district,60)}; return Object.assign(e,o||{}); };
+/* À l'ouverture d'un code. Réponse : "ok", "ask" (demander), "wait" (demande en cours), "no" (refusé) */
+async function phGate(c,name,code){
+  const us=await fbUser(), k=stuKey(name,code), base=c==="chine"?"students/"+k:"cours/"+c+"/"+k;
+  const dev=(await withTimeout(firebase.database().ref(base+"/devices").once("value"),20000)).val()||{};
+  let mine=null; try{ mine=(await withTimeout(phRef(c,k,us.uid).once("value"),20000)).val(); }catch(e){ return "ok"; }
+  if(mine && mine.st==="ok") return "ok"; if(mine && mine.st==="no") return "no";
+  if(dev[us.uid] || !Object.keys(dev).length) return "ok";
+  let mode="signaler"; try{ mode=(await withTimeout(firebase.database().ref("reglages/codes").once("value"),8000)).val()||"signaler"; }catch(e){}
+  return mode==="signaler"?"ok":(mine&&mine.ask?"wait":"ask");
+}
+/* Affiche la demande ou l'attente dans « box » ; vrai si l'ouverture doit s'arrêter */
+async function phStop(c,name,code,box){
+  const g=await phGate(c,name,code); if(g==="ok") return false; const T=pht();
+  state.phw=Object.assign({},state.phw,{[c]:{name,code}}); save();
+  if(g!=="ask"){ box.textContent=T[g]; return true; }
+  const P=state.profile||{};
+  box.innerHTML=`<div class="phask"><h3>${T.t}</h3><p>${T.p}</p><label>${T.n}<input class="field" id="phN"></label><label>${T.w}<input class="field" id="phW" type="tel" inputmode="tel" dir="ltr"></label><label>${T.v}<input class="field" id="phV" value="${esc(P.city||"")}"></label><label>${T.q}<input class="field" id="phQ" value="${esc(P.district||"")}"></label><button class="btn" id="phB">${T.b}</button><p id="phR" role="status"></p></div>`;
+  document.getElementById("phB").onclick=async()=>{ const v=i=>document.getElementById(i).value.trim().replace(/\s+/g," "), R=document.getElementById("phR"), b=document.getElementById("phB");
+    if(!v("phN")||v("phW").replace(/\D/g,"").length<8||!v("phV")||!v("phQ")){ R.textContent=T.fill; return; } b.disabled=true;
+    try{ const us=await fbUser(); await withTimeout(phRef(c,stuKey(name,code),us.uid).set(phInfo({ask:Date.now(),n:v("phN").slice(0,80),tel:v("phW").slice(0,25),city:v("phV").slice(0,60),district:v("phQ").slice(0,60)})),15000); box.textContent=T.sent; }
+    catch(e){ R.textContent=T.ko; b.disabled=false; } };
+  return true;
+}
+/* À chaque passage en ligne : ce téléphone dit où il est, et apprend s'il a été bloqué */
+async function phSync(c,k,uid){ try{ const ref=phRef(c,k,uid), v=(await withTimeout(ref.once("value"),8000)).val()||{};
+  if(v.st==="no") return true; const o=phInfo(); await ref.set(Object.assign({},v,o,{city:v.city&&v.ask?v.city:o.city,district:v.district&&v.ask?v.district:o.district})); }catch(e){} return false; }
+/* Questions ratées, envoyées à part : un refus de la base ne bloque jamais la progression */
+async function wrongSend(ref,c){ const o={}; Object.entries(state.revW||{}).forEach(([k,n])=>{ const [x,i,q]=k.split("."); if(x===c && n>0) o[(+i+1)+"-"+(+q+1)]=Math.min(99,n); });
+  const j=JSON.stringify(o); if(j==="{}"||(state.revS||{})[c]===j) return; try{ await ref.child("wrong").set(o); state.revS=Object.assign({},state.revS,{[c]:j}); save(); }catch(e){} }
 /* Fiche de l'apprenant dans le registre en ligne (cours/<cours>/<clé>) : progression, téléphones, retrait d'accès */
 const cIsTrainerName = n => !!n && certNorm(n)===certNorm(CONFIG.formateur);
 async function syncCourse(c, force){
@@ -2542,7 +2628,7 @@ async function syncCourse(c, force){
     const us=await withTimeout(fbUser(),12000);
     const ref=firebase.database().ref("cours/"+c+"/"+stuKey(s.name,s.code));
     const v=(await withTimeout(ref.once("value"),12000)).val()||{};
-    if(v.status==="revoked"){
+    if(v.status==="revoked" || await phSync(c,ref.key||stuKey(s.name,s.code),us.uid)){
       const was=!!CUNL[c]; CPEND[c]=D; delete CUNL[c]; s.revoked=true; save();
       ref.child("devices/"+us.uid).set(now).catch(()=>{});
       if(was && (location.hash.startsWith("#c-"+c) || location.hash.startsWith("#cours-"))) render();
@@ -2559,6 +2645,7 @@ async function syncCourse(c, force){
     if(P.district && v.district!==String(P.district).slice(0,60)) up.district=String(P.district).slice(0,60);
     if((P.sex==="H"||P.sex==="F") && v.sex!==P.sex) up.sex=P.sex;
     await withTimeout(ref.update(up),12000);
+    wrongSend(ref,c);
   }catch(e){ /* hors ligne : on réessaiera plus tard */ }
 }
 const cIsDone = (c,i) => (cst(c).done||[]).includes(i);
@@ -2567,6 +2654,44 @@ const cIsOpen = (c,i) => !!CUNL[c] && (i===0 || cIsDone(c,i-1) || cTrainer(c));
 const cAllDone = c => !!CUNL[c] && (cTrainer(c) || CUNL[c].mods.every((_,i)=>cIsDone(c,i)));
 function cMarkDone(c,i){ const s=cst(c); if(!s.done.includes(i)){ s.done.push(i); save(); syncCourse(c,true); } }
 function cBind(){ app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go)); }
+
+/* RÉVISIONS ESPACÉES : chaque question revient après 1, 3, 7 puis 30 jours ; une erreur la ramène au début */
+const REV_D=[1,3,7,30], DAY=86400000;
+const RVT={fr:{card:n=>n>1?`Votre révision du jour : ${n} questions`:"Votre révision du jour : 1 question",cardS:"Deux minutes pour ne pas oublier",t:"Révision du jour",q:(a,b)=>`Question ${a} sur ${b}`,chk:"Vérifier",pick:"Choisissez une réponse.",ok:"Juste !",ko:"Pas encore. La bonne réponse est en vert.",ok2:d=>d?`Elle revient dans ${d} jour${d>1?"s":""}.`:"Vous la connaissez : elle ne reviendra plus.",ko2:"Elle revient demain.",nx:"Question suivante",end:"Voir le résultat",see:"Relire le module",res:(a,b)=>`${a} sur ${b}`,none:"Rien à réviser aujourd’hui",next:d=>`Prochaine révision : ${d}.`,empty:"Réussissez d’abord un quiz de module. Ses questions reviendront ici le lendemain.",known:(a,b)=>`Questions retenues pour de bon : ${a} sur ${b}.`,more:"Continuer la révision",back:"Retour à l’académie",how:"Chaque question revient après 1, 3, 7 puis 30 jours."},
+en:{card:n=>`Today’s review: ${n} question${n>1?"s":""}`,cardS:"Two minutes so you do not forget",t:"Today’s review",q:(a,b)=>`Question ${a} of ${b}`,chk:"Check",pick:"Choose an answer.",ok:"Correct!",ko:"Not yet. The right answer is in green.",ok2:d=>d?`It comes back in ${d} day${d>1?"s":""}.`:"You know it: it will not come back.",ko2:"It comes back tomorrow.",nx:"Next question",end:"See my result",see:"Reread the module",res:(a,b)=>`${a} out of ${b}`,none:"Nothing to review today",next:d=>`Next review: ${d}.`,empty:"Pass a module quiz first. Its questions will come back here the next day.",known:(a,b)=>`Questions learned for good: ${a} out of ${b}.`,more:"Keep reviewing",back:"Back to the academy",how:"Each question comes back after 1, 3, 7, then 30 days."},
+ar:{card:n=>`مراجعة اليوم: ${n} أسئلة`,cardS:"دقيقتان حتى لا تنسى",t:"مراجعة اليوم",q:(a,b)=>`السؤال ${a} من ${b}`,chk:"تحقّق",pick:"اختر إجابة.",ok:"صحيح!",ko:"ليس بعد. الإجابة الصحيحة بالأخضر.",ok2:d=>d?`سيعود بعد عدد الأيام: ${d}.`:"أنت تعرفه: لن يعود.",ko2:"سيعود غدًا.",nx:"السؤال التالي",end:"عرض النتيجة",see:"إعادة قراءة الوحدة",res:(a,b)=>`${a} من ${b}`,none:"لا شيء للمراجعة اليوم",next:d=>`المراجعة القادمة: ${d}.`,empty:"انجح أولًا في اختبار إحدى الوحدات. ستعود أسئلته هنا في اليوم التالي.",known:(a,b)=>`أسئلة حفظتها نهائيًا: ${a} من ${b}.`,more:"متابعة المراجعة",back:"العودة إلى الأكاديمية",how:"يعود كل سؤال بعد 1 ثم 3 ثم 7 ثم 30 يومًا."}};
+const rvt=()=>RVT[state.uilang]||RVT.fr;
+const revMods=c=>c==="chine"?(UNLOCKED?mods():[]):(CUNL[c]?CUNL[c].mods:[]);
+const revDone=c=>c==="chine"?(UNLOCKED&&isLearner()?state.passed:[]):(CUNL[c]&&!cTrainer(c)?cst(c).done||[]:[]);
+function revSeed(){ const R=state.rev=state.rev||{}, t=nowT(); let ch=false;
+  for(const c of ["chine"].concat(Object.keys(CUNL))){ const M=revMods(c); if(!M.length) continue;
+    for(const i of revDone(c)) (M[i]&&M[i].quiz||[]).forEach((_,q)=>{ const k=c+"."+i+"."+q; if(!R[k]){ const p=c==="chine"&&state.passT&&state.passT[i]; R[k]={b:0,t:(p||t)+DAY}; ch=true; } }); }
+  if(ch) save(); return R; }
+/* seulement les cours ouverts maintenant sur ce téléphone */
+const revKeys=()=>Object.keys(revSeed()).filter(k=>{ const [c,i,q]=k.split("."); const m=revMods(c)[+i]; return m&&m.quiz&&m.quiz[+q]&&revDone(c).includes(+i); });
+const revWrong=k=>(state.revW||{})[k]||0;
+function revMiss(c,i,list){ state.revW=state.revW||{}; list.forEach(q=>{ const k=c+"."+i+"."+q; state.revW[k]=revWrong(k)+1; }); save(); }
+const revDue=()=>revKeys().filter(k=>state.rev[k].b<4 && state.rev[k].t<=nowT()).sort((a,b)=>revWrong(b)-revWrong(a)||state.rev[a].t-state.rev[b].t);
+function revCard(){ let n=0; try{ n=Math.min(5,revDue().length); }catch(e){} return n?`<button class="space rev" data-go="revision"><span class="t">🔁 ${rvt().card(n)}</span><span class="s">${rvt().cardS}</span></button>`:""; }
+function renderRevision(){
+  homeBtn.hidden=true; const T=rvt(), L=revDue().slice(0,5), wrap=(h)=>{ app.innerHTML=`<article class="module"><div class="num">${T.t}</div>${h}</article>`; cBind(); window.scrollTo(0,0); };
+  const foot=()=>{ const K=revKeys(), kn=K.filter(k=>state.rev[k].b>=4).length, nx=K.filter(k=>state.rev[k].b<4).map(k=>state.rev[k].t).filter(t=>t>nowT()).sort((a,b)=>a-b)[0];
+    return (nx?`<p>${T.next(new Date(nx).toLocaleDateString(u().locale,{weekday:"long",day:"numeric",month:"long"}))}</p>`:"")+(K.length?`<p>${T.known(kn,K.length)}</p>`:"")+`<p class="tnote" style="margin-top:0">${T.how}</p>`; };
+  if(!L.length) return wrap(`<h1>${T.none}</h1>${revKeys().length?foot():`<p>${T.empty}</p>`}<div class="actions"><button class="btn" data-go="ecole">${T.back}</button></div>`);
+  let at=0, good=0;
+  const step=()=>{ const k=L[at], [c,i,qi]=k.split("."), m=revMods(c)[+i], q=m.quiz[+qi], ord=shuffled(q.o.length);
+    wrap(`<p class="tnote" style="margin:0 0 6px">${T.q(at+1,L.length)} · ${c==="chine"?u().course:ctitle(c)}</p><section class="quiz" style="margin-top:0"><fieldset class="q" style="border:0;padding:0"><p><strong>${q.q}</strong> <button class="spk small" id="rvS" aria-label="${u().listen}">${SPK}</button></p>${ord.map(o=>`<label><input type="radio" name="rv" value="${o}"> <span>${q.o[o]}</span></label>`).join("")}</fieldset><button class="btn" id="rvC">${T.chk}</button><div class="result" id="rvR" aria-live="polite"></div></section>`);
+    document.getElementById("rvS").onclick=()=>speakText([q.q].concat(ord.map(o=>q.o[o])).join(". "));
+    document.getElementById("rvC").onclick=()=>{ const s=app.querySelector('input[name="rv"]:checked'), r=document.getElementById("rvR"); if(!s){ r.textContent=T.pick; return; }
+      const ok=+s.value===q.a, x=state.rev[k]; app.querySelectorAll('input[name="rv"]').forEach(y=>{ y.disabled=true; if(+y.value===q.a) y.parentElement.classList.add("right"); else if(y.checked) y.parentElement.classList.add("wrong"); });
+      if(ok){ good++; x.b++; x.t=nowT()+DAY*(REV_D[x.b]||0); if(x.b>=4) x.b=4; } else { x.b=0; x.t=nowT()+DAY; state.revW=state.revW||{}; state.revW[k]=revWrong(k)+1; } save();
+      document.getElementById("rvC").hidden=true;
+      r.innerHTML=`<span${ok?' style="color:var(--ok)"':""}>${ok?T.ok:T.ko}</span> <span style="font-weight:400">${ok?T.ok2(x.b<4?REV_D[x.b]:0):T.ko2}</span>${q.ex?`<p style="font-weight:400;margin-top:10px">${q.ex}</p>`:""}<div class="actions"><button class="btn" id="rvN">${at+1<L.length?T.nx:T.end}</button>${ok?"":`<button class="btn ghost" data-go="${c==="chine"?"module-"+(+i+1):`c-${c}-m${+i+1}`}">${T.see}</button>`}</div>`; cBind();
+      document.getElementById("rvN").onclick=()=>{ at++; if(at<L.length) return step(); wrap(`<h1>${T.res(good,L.length)}</h1>${foot()}<div class="actions">${revDue().length?`<button class="btn" data-go="revision">${T.more}</button>`:""}<button class="btn ghost" data-go="ecole">${T.back}</button></div>`); }; }; };
+  step();
+}
+const simsLink=k=>`<a class="space simlink" href="simulateurs.html${k?"#"+k:""}"><span class="t">🎮 ${ot()["s_"+(k||"all")]}</span><span class="s">${ot().simsS}</span></a>`;
+const SIMOF={ent:"boutique",se:"projet",cp:"projet",mg:"plainte",vbg:"plainte"};
 
 /* Page d'un cours verrouillé : inscription + code */
 function courseLockedBlocks(c){
@@ -2580,14 +2705,14 @@ function courseLockedBlocks(c){
     ${!td && PAY.usdt ? `<p class="codeval" dir="ltr" style="word-break:break-all">${PAY.usdt}</p><button class="btn ghost" id="cCopy">${X.copy}</button>` : ""}
     <div class="actions"><a class="btn" id="cPayWa" href="${href}" target="_blank" rel="noopener">${X.sendPay}</a></div></section>
     <section class="cunlock"><h2>🔓 ${X.haveCode}</h2>
-    <label>${X.nameExact}<input class="field" id="cName" autocomplete="name" dir="auto"></label>
-    <label>${X.code}<input class="field" id="cCode" dir="ltr" autocapitalize="characters" autocomplete="off"></label>
+    <label>${X.nameExact}<input class="field" id="cName" autocomplete="name" dir="auto" value="${esc(((state.phw||{})[c]||{}).name||"")}"></label>
+    <label>${X.code}<input class="field" id="cCode" dir="ltr" autocapitalize="characters" autocomplete="off" value="${esc(((state.phw||{})[c]||{}).code||"")}"></label>
     ${(()=>{ const T=st(), P=state.profile||{}; return `<fieldset class="sexpick"><legend>${T.sex}</legend>
       <label><input type="radio" name="cSex" value="H" ${P.sex==="H"?"checked":""}> ${T.man}</label>
       <label><input type="radio" name="cSex" value="F" ${P.sex==="F"?"checked":""}> ${T.woman}</label></fieldset>
     <label>${T.city}<input class="field" id="cCity" value="${esc(P.city||(state.city&&state.city!=="-"?state.city:""))}" autocomplete="address-level2"></label>
     <label>${T.district}<input class="field" id="cDist" value="${esc(P.district||"")}"></label>`; })()}
-    <button class="btn" id="cGo">${X.unlock}</button><p class="result" id="cRes" aria-live="polite"></p></section>`;
+    <p class="tnote" style="margin:12px 0">🔒 ${pht().rule}</p><button class="btn" id="cGo">${X.unlock}</button><div class="result" id="cRes" aria-live="polite"></div></section>`;
 }
 function bindCourseLocked(c){
   const X=cx(), cp=document.getElementById("cCopy"); if(cp) cp.onclick=()=>{ copyQuiet(PAY.usdt); toast(X.copied); };
@@ -2613,7 +2738,9 @@ function bindCourseLocked(c){
       try{ await withTimeout(fbUser(),20000); step="read"; st=(await withTimeout(firebase.database().ref("cours/"+c+"/"+stuKey(name,code.toUpperCase())+"/status").once("value"),20000)).val(); }
       catch(e){ go2.disabled=false; r.textContent=unlockErr(e, step); return; }
       if(st==="revoked"){ go2.disabled=false; r.textContent=R().codeRevoked; return; }
+      try{ if(await phStop(c,name,code.toUpperCase(),r)){ go2.disabled=false; return; } }catch(e){ go2.disabled=false; r.textContent=unlockErr(e,"read"); return; }
     }
+    if(state.phw) delete state.phw[c];
     go2.disabled=false;
     if(sex && city && dist){ const P=Object.assign({}, state.profile||{}); P.country=P.country||(COUNTRY3[cty()]||{}).prof||""; P.city=city; P.district=dist; P.sex=sex; state.profile=P; }
     const s=cst(c); s.name=name; s.code=code.toUpperCase(); s.role=role; s.revoked=false; delete CPEND[c]; save(); CUNL[c]=d; toast(X.ok); renderCourseHome(c); syncCourse(c,true); startTrainerBeat();
@@ -2628,8 +2755,10 @@ function renderCourseHome(c){
   app.innerHTML = `<button class="backacad" data-go="ecole">‹ ${(ECOLE[state.uilang]||ECOLE.fr).all}</button>
   <article class="module"><div class="num">Winner Mindset Academy</div><h1>${ctitle(c)}</h1>
    <div class="trtop"><img src="${THUMB}" alt=""><div><p>${X.learner} <strong>${esc(s.name||"")}</strong></p></div></div>
+   ${revCard()}
    ${offBtn(c)}
    ${csgLink()}
+   ${SIMOF[c]?simsLink(SIMOF[c]):""}
    <ol class="route">
     ${stop("open","i",`c-${c}-intro`,X.intro,X.free)}
     ${D.mods.map((m,i)=>{ const cls=cIsDone(c,i)?"done":(cIsOpen(c,i)?"open":"locked");
@@ -2682,7 +2811,7 @@ function renderCourseRoute(h){
     const res=document.getElementById("cqRes"), sels=mod.quiz.map((_,qi)=>app.querySelector(`input[name="cq${qi}"]:checked`));
     if(sels.some(x=>!x)){ res.textContent=X.answerAll; return; }
     let wrong=0; sels.forEach((sel,qi)=>{ app.querySelectorAll(`#cq${qi} label`).forEach(l=>l.classList.remove("right","wrong")); if(+sel.value===mod.quiz[qi].a) sel.parentElement.classList.add("right"); else { sel.parentElement.classList.add("wrong"); wrong++; } });
-    if(wrong){ res.innerHTML=`<span>${X.quizKo(wrong)}</span>`; return; }
+    if(wrong){ if(!cIsDone(c,i)) revMiss(c,i,sels.map((s,q)=>+s.value===mod.quiz[q].a?-1:q).filter(q=>q>=0)); res.innerHTML=`<span>${X.quizKo(wrong)}</span>`; return; }
     cMarkDone(c,i); res.innerHTML=`<span style="color:var(--ok)">${X.quizOk}</span>`; document.getElementById("cqNext").hidden=false;
   };
 }
@@ -2713,10 +2842,10 @@ async function renderCourseCert(c){
   cPage(c, ctitle(c), X.certTitle, `<p class="certwait" id="certWait" aria-live="polite">${X.prep}</p>
     <img class="certimg" id="certImg" alt="${esc(name)}" hidden>
     <div class="actions" id="certAct" hidden><button class="btn" id="cPdf">${T.pdf}</button><button class="btn ghost" id="cImg">${T.img}</button><button class="btn ghost" id="cShare">${T.share}</button></div>`, false);
-  const {canvas, id} = await drawCertificate(name, s.certDate, {course: ctitle(c), details: X.details(D.mods.length), cid: c});
+  const {canvas, id, sig} = await drawCertificate(name, s.certDate, {course: ctitle(c), details: X.details(D.mods.length), cid: c});
   if(location.hash!==`#c-${c}-cert`) return;
   const img=document.getElementById("certImg"); img.src=canvas.toDataURL("image/png"); img.hidden=false;
-  document.getElementById("certWait").hidden=true; document.getElementById("certAct").hidden=false;
+  { const w=document.getElementById("certWait"); w.className="tnote"; w.textContent=sig?sgt().yes:sgt().wait; } document.getElementById("certAct").hidden=false;
   const fn = certFileName(id)+"_"+c, blob=()=>new Promise(r=>canvas.toBlob(r,"image/png"));
   document.getElementById("cImg").onclick=async()=>{ const b=await blob(); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=fn+".png"; document.body.appendChild(a); a.click(); a.remove(); };
   document.getElementById("cPdf").onclick=async()=>{ try{ await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
@@ -2776,7 +2905,7 @@ function renderAdmin(){
   homeBtn.hidden=false;
   if(!ADMIN_K){
     app.innerHTML=`<article class="module"><div class="num">Espace formateur</div><h1>Créer les codes d’accès</h1>
-      <a class="space" href="#gestion"><span class="t">Gestion des apprenants et statistiques</span><span class="s">Qui est en ligne, progression, attestations, pays, villes, hommes et femmes ; retirer ou rétablir un accès</span></a>
+      ${phCard()}<a class="space" href="#gestion"><span class="t">Gestion des apprenants et statistiques</span><span class="s">Qui est en ligne, progression, attestations, pays, villes, hommes et femmes ; retirer ou rétablir un accès</span></a>
       <p>Entrez votre mot de passe formateur. Ne le donnez jamais à personne.</p>
       <input class="field" id="aPass" type="password" autocomplete="off" dir="ltr">
       <button class="btn" id="aOk">Ouvrir</button><p class="result" id="aRes" aria-live="polite"></p></article>`;
@@ -2790,7 +2919,7 @@ function renderAdmin(){
     return;
   }
   app.innerHTML=`<article class="module"><div class="num">Espace formateur</div><h1>Créer un code d’accès</h1>
-    <a class="space" href="#gestion"><span class="t">Gestion des apprenants et statistiques</span><span class="s">Qui est en ligne, progression, attestations, pays, villes, hommes et femmes ; retirer ou rétablir un accès</span></a>
+    ${phCard()}<a class="space" href="#gestion"><span class="t">Gestion des apprenants et statistiques</span><span class="s">Qui est en ligne, progression, attestations, pays, villes, hommes et femmes ; retirer ou rétablir un accès</span></a>
     <p>Vérifiez d’abord le paiement dans vos SMS Airtel Money ou Moov Money. Ensuite, écrivez le nom de l’élève et créez son code.</p>
     <label>Nom complet de l’élève (prénom et nom)<input class="field" id="sName"></label>
     <label>Numéro WhatsApp de l’élève (8 chiffres)<input class="field" id="sTel" type="tel" inputmode="tel" dir="ltr"></label>
@@ -2920,7 +3049,7 @@ async function syncStudent(){
     const snap = await withTimeout(ref.once("value"), 12000);
     const status = snap.child("status").val() || "active";
     state.lastCheck = Date.now();
-    if(status==="revoked"){
+    if(status==="revoked" || await phSync("chine",key,us.uid)){
       const was = state.revoked; state.revoked = true; UNLOCKED = null; save();
       if(!was) render();
       ref.child("devices/"+us.uid).set(Date.now()).catch(()=>{});
@@ -2959,6 +3088,7 @@ async function syncStudent(){
     state.profileDone = (snap.child("country").exists() && snap.child("sex").exists()) || !!(state.profile && state.profile.sex);
     save();
     await ref.update(up);
+    wrongSend(ref,"chine");
     startHeartbeat(ref);
     await pushSalle(key, Object.assign({}, snap.val()||{}, up)).catch(()=>{});
   }catch(e){ /* hors ligne : on garde le dernier statut connu */ }
@@ -3071,7 +3201,7 @@ async function loadCoursAdmin(){
     C=(await withTimeout(firebase.database().ref("cours").once("value"),20000)).val()||{};
     ST=(await withTimeout(firebase.database().ref("students").once("value"),20000)).val()||{};
   }catch(e){ box.innerHTML=`<p class="result">Lecture impossible : vérifiez la connexion et les règles de la base.</p>`; return; }
-  _gc=C;
+  _gc=C; relAdmin(C,ST); phAdmin(C,ST);
   const ids=Object.keys(CLOCK), now=Date.now(), on=r=>r.status!=="revoked" && r.lastSeen && now-r.lastSeen<ONLINE_MS;
   const rowsOf=c=>Object.entries(C[c]||{}).map(([k,v])=>Object.assign({key:k},v||{}));
   const chine=Object.entries(ST||{}).map(([k,v])=>Object.assign({key:k},v||{}));
@@ -3111,7 +3241,7 @@ async function loadCoursAdmin(){
       try{ await firebase.database().ref("cours/"+c+"/"+k+"/status").set(a); toast("Modification enregistrée."); loadCoursAdmin(); }
       catch(e){ toast("Échec : vérifiez la connexion et les règles de la base."); } }); };
   const sel=document.getElementById("gcSel"); sel.onchange=draw;
-  try{ const n=await syncCertsAdmin(C, ST); const g=document.getElementById("gCerts"); if(g) g.textContent=`Registre à jour : ${n.total} attestation${n.total>1?"s":""} inscrite${n.total>1?"s":""}${n.changed?` (${n.changed} modification${n.changed>1?"s":""} maintenant)`:""}. Les attestations des apprenants retirés sont enlevées du registre.`; }
+  try{ const n=await syncCertsAdmin(C, ST); const g=document.getElementById("gCerts"); if(g) g.textContent=`Registre à jour : ${n.total} attestation${n.total>1?"s":""} inscrite${n.total>1?"s":""}${n.changed?` (${n.changed} modification${n.changed>1?"s":""} maintenant)`:""}. Les attestations des apprenants retirés sont enlevées du registre.`; certListAdmin(n); }
   catch(e){ const g=document.getElementById("gCerts"); if(g) g.textContent="Registre des attestations : mise à jour impossible (connexion ou règles de la base)."; }
 }
 /* Formateurs : qui est en ligne et sur quel cours (mise à jour toutes les minutes tant que la page est ouverte) */
@@ -3139,6 +3269,73 @@ async function loadTrainersAdmin(){
     try{ await firebase.database().ref("formateurs/"+k+"/status").set(a); toast("Modification enregistrée."); loadTrainersAdmin(); }
     catch(e){ toast("Échec : vérifiez la connexion et les règles de la base."); } });
 }
+/* Rubrique « Accès suspects » de l'espace formateur, avec son compteur */
+const phCard=()=>{ setTimeout(phCount,300); return `<a class="space susp" href="#suspects"><span class="t">🚨 Accès suspects <span class="tag rouge" data-phn hidden></span></span><span class="s">Un même code sur plusieurs téléphones : noms, quartier, ville, pays ; autoriser ou bloquer</span></a>`; };
+const phShow=n=>document.querySelectorAll("[data-phn]").forEach(e=>{ e.hidden=!n; e.textContent=n; });
+async function phCount(){ if(!document.querySelector("[data-phn]")||navigator.onLine===false) return; try{ const fb=await withTimeout(fbReady(),15000), a=fb.auth(); await new Promise(r=>{ const off=a.onAuthStateChanged(()=>{ off(); r(); }); }); if(!isAdminUser(a.currentUser)) return; await phLoad(); }catch(e){} }
+async function phLoad(){ const g=async p=>(await withTimeout(firebase.database().ref(p).once("value"),20000)).val()||{}; await phAdmin(await g("cours"),await g("students")); }
+/* Codes ouverts sur plusieurs téléphones */
+async function phAdmin(C,ST){ const box=document.getElementById("gPh"); if(!box&&!document.querySelector("[data-phn]")) return; let PH=null, mode="signaler";
+  try{ PH=(await withTimeout(firebase.database().ref("phones").once("value"),20000)).val()||{}; try{ mode=(await firebase.database().ref("reglages/codes").once("value")).val()||"signaler"; }catch(e){} }catch(e){}
+  const nm=c=>(ADM_COURSES.find(x=>x[0]===c)||["",c])[1], L=[], now=Date.now();
+  const add=(c,O)=>Object.entries(O||{}).forEach(([k,r])=>{ if(!r||!r.name) return; const D=r.devices||{}, P=((PH||{})[c]||{})[k]||{}, ids=[...new Set(Object.keys(D).concat(Object.keys(P)))];
+    const T=ids.map(u=>{ const p=P[u]||{}; return {u,p,seen:Math.max(D[u]||0,p.t||0),st:p.st==="no"?"no":(p.ask&&p.st!=="ok"&&!D[u])?"ask":"on"}; }).sort((a,b)=>b.seen-a.seen);
+    const on=T.filter(x=>x.st==="on"), ask=T.filter(x=>x.st==="ask"); if(on.length<2&&!ask.length&&!T.some(x=>x.st==="no")) return;
+    const ville=new Set(on.concat(ask).map(x=>certNorm(x.p.city||"")).filter(Boolean));
+    const ok=!ask.length && (on.length<2 || on.every(x=>x.p.st==="ok"));
+    L.push({c,k,r,T,ask:ask.length,ok,ville:ville.size>1,mm:on.length>1&&Math.abs(on[0].seen-on[1].seen)<600000,last:T[0].seen,bl:T.filter(x=>x.st==="no").length}); });
+  add("chine",ST); Object.entries(C||{}).forEach(([c,o])=>add(c,o));
+  const BL=L.filter(x=>x.ok&&x.bl), A=L.filter(x=>!x.ok).sort((a,b)=>b.ask-a.ask||b.ville-a.ville||b.last-a.last), when=t=>t?new Date(t).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"date inconnue";
+  phShow(A.length); if(!box) return;
+  const line=(x,q,i)=>{ const p=q.p, lieu=[p.district,p.city,p.country].filter(Boolean).join(", "), tel=String(p.tel||"").replace(/\D/g,""), wa=tel.length===8?"235"+tel:tel;
+    return `<div class="phl"><b>Téléphone ${i+1}</b> ${q.st==="ask"?`<span class="tag rouge">Demande l’accès</span>`:q.st==="no"?`<span class="tag revoked">Bloqué</span>`:`<span class="tag run">Ouvert</span>`}
+      <div class="p">${p.n?`Nom déclaré : <b>${esc(p.n)}</b><br>`:""}${lieu?`Lieu : <b>${esc(lieu)}</b>`:"Lieu pas encore reçu"}${p.m?` · ${esc(p.m)}`:""}<br>Dernier passage : ${when(q.seen)}${p.tel?`<br>WhatsApp : ${esc(p.tel)}`:""}</div>
+      ${PH?`<div class="gact">${q.st!=="on"?`<button class="btn" data-ph="${esc(x.c+"|"+x.k+"|"+q.u)}" data-st="ok">Autoriser</button>`:""}${q.st!=="no"?`<button class="btn ghost" data-ph="${esc(x.c+"|"+x.k+"|"+q.u)}" data-st="no">${q.st==="ask"?"Refuser":"Bloquer ce téléphone"}</button>`:""}${wa?`<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${wa}">Écrire</a>`:""}</div>`:""}</div>`; };
+  box.innerHTML=(PH?`<label>Quand un code est ouvert sur un autre téléphone<select class="field" id="phMode"><option value="bloquer" ${mode==="bloquer"?"selected":""}>Bloquer, et je décide</option><option value="signaler" ${mode==="signaler"?"selected":""}>Laisser passer et signaler</option></select></label>`:`<p class="alerteT">Protection pas encore active : les nouvelles règles Firebase ne sont pas publiées. Seul le nombre de téléphones est connu.</p>`)
+    +(A.length?`<h2>À vérifier</h2><p class="alerteT">⚠️ ${A.length} code${A.length>1?"s":""} sur plusieurs téléphones</p><ul class="glist">${A.map(x=>`<li class="alerte"><div class="n">Code de ${esc(x.r.name)} ${x.ville?`<span class="tag rouge">Villes différentes</span>`:""}${x.mm?` <span class="tag rouge">En même temps</span>`:""}</div><div class="p">${esc(nm(x.c))}</div>${x.T.map((q,i)=>line(x,q,i)).join("")}${PH&&!x.ask?`<div class="gact"><button class="btn ghost" data-all="${esc(x.c+"|"+x.k)}">C’est la même personne : tout autoriser</button></div>`:""}</li>`).join("")}</ul>`:`<p>✓ Aucun code partagé à examiner.</p>`)
+    +(BL.length?`<h2>Accès bloqués</h2><p>${BL.length} code${BL.length>1?"s":""} avec un téléphone que vous avez refusé ou bloqué.</p><ul class="glist">${BL.map(x=>`<li class="alerte"><div class="n">Code de ${esc(x.r.name)}</div><div class="p">${esc(nm(x.c))}</div>${x.T.map((q,i)=>line(x,q,i)).join("")}</li>`).join("")}</ul>`:"");
+  const setSt=async(c,k,u,st)=>{ const ref=firebase.database().ref("phones/"+c+"/"+k+"/"+u+"/st"); await ref.set(st); (((PH[c]=PH[c]||{})[k]=PH[c][k]||{})[u]=PH[c][k][u]||{}).st=st; };
+  const run=async(b,f,msg)=>{ b.disabled=true; try{ await f(); toast(msg); phAdmin(C,ST); }catch(e){ b.disabled=false; toast("Échec : vérifiez la connexion et les règles de la base."); } };
+  box.querySelectorAll("[data-ph]").forEach(b=>b.onclick=()=>{ const [c,k,u]=b.dataset.ph.split("|"), st=b.dataset.st; if(st==="no"&&!confirm("Bloquer ce téléphone ? Les autres téléphones de ce code gardent l’accès.")) return; run(b,async()=>{ await setSt(c,k,u,st); if(st==="ok"){ const x=L.find(y=>y.c===c&&y.k===k); for(const q of x.T) if(q.st==="on"&&q.p.st!=="ok") await setSt(c,k,q.u,"ok"); } },st==="ok"?"Téléphone autorisé.":"Téléphone bloqué. Il perd le cours à sa prochaine connexion."); });
+  box.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{ const [c,k]=b.dataset.all.split("|"), x=L.find(y=>y.c===c&&y.k===k); run(b,async()=>{ for(const q of x.T) if(q.st==="on") await setSt(c,k,q.u,"ok"); },"Téléphones autorisés."); });
+  const m=document.getElementById("phMode"); if(m) m.onchange=()=>run(m,()=>firebase.database().ref("reglages/codes").set(m.value),"Réglage enregistré.");
+}
+/* Qui relancer, où ils s'arrêtent, ce qu'ils ratent */
+let _relJ=7;
+function relAdmin(C,ST){ const box=document.getElementById("gRel"); if(!box) return; const now=Date.now(), log=admLog();
+  const nm=c=>(ADM_COURSES.find(x=>x[0]===c)||["",c])[1], all=[];
+  Object.values(ST||{}).forEach(r=>r&&all.push(Object.assign({_c:"chine",_n:NMOD},r))); Object.entries(C||{}).forEach(([c,o])=>Object.values(o||{}).forEach(r=>r&&all.push(Object.assign({_c:c,_n:Math.max(1,+r.nmods||10)},r))));
+  const run=all.filter(r=>r.name && !r.finishedAt && r.status!=="revoked").map(r=>Object.assign(r,{_p:Math.max(0,Math.min(r._n,+r.progress||0)),_j:Math.floor((now-(r.lastSeen||r.startedAt||now))/DAY)}));
+  const L=run.filter(r=>r._j>=_relJ).sort((a,b)=>b._p/b._n-a._p/a._n||b._j-a._j);
+  const tel=r=>{ const x=log.find(y=>y.c===r._c && y.t && certNorm(y.n)===certNorm(r.name)); let t=x?String(x.t).replace(/\D/g,""):""; return t.length===8?"235"+t:t; };
+  const msg=r=>`Bonjour ${r.name}, ici Winner Mindset Academy. `+(r._p===0?`Votre cours « ${nm(r._c)} » vous attend : le premier module prend environ vingt minutes.`:r._p>=r._n?`Vous avez réussi tous les modules du cours « ${nm(r._c)} ». Il ne vous reste que le quiz final pour obtenir votre attestation.`:`Vous avez déjà réussi ${r._p} module${r._p>1?"s":""} sur ${r._n} du cours « ${nm(r._c)} ». Le module ${r._p+1} est ouvert.`)+` Quelque chose vous bloque ? Répondez-moi ici, je vous aide. Vous pouvez aussi étudier sans internet : https://behididonatien-sys.github.io/formation-/`;
+  const at={}; run.filter(r=>r._j>=3).forEach(r=>{ const k=r._c+"|"+r._p; at[k]=at[k]||{c:r._c,p:r._p,n:r._n,k:0}; at[k].k++; });
+  const W={}; all.forEach(r=>Object.entries(r.wrong||{}).forEach(([k,n])=>{ const z=r._c+"|"+k; W[z]=W[z]||{c:r._c,k,p:0,n:0}; W[z].p++; W[z].n+=+n||0; }));
+  const qt=(c,k)=>{ const [m,q]=k.split("-").map(Number); let t=""; try{ const M=c==="chine"?(UNLOCKED?mods():null):(CUNL[c]&&CUNL[c].mods); t=M&&M[m-1]&&M[m-1].quiz[q-1]?M[m-1].quiz[q-1].q:""; }catch(e){} return `Module ${m}, question ${q}${t?" : "+t:""}`; };
+  const stop=x=>x.p===0?"n’ont pas commencé le module 1":x.p>=x.n?"attendent au quiz final":`arrêtés au module ${x.p+1}`;
+  box.innerHTML=`<label>Sans connexion depuis au moins<select class="field" id="relJ">${[3,7,14,30].map(j=>`<option value="${j}" ${j===_relJ?"selected":""}>${j} jours</option>`).join("")}</select></label>
+   <p><b>${L.length}</b> apprenant${L.length>1?"s":""} à relancer sur ${run.length} en cours. Ceux qui sont le plus près de finir sont en haut.</p>
+   <ul class="glist">${L.slice(0,30).map(r=>{ const t=tel(r); return `<li class="run"><div class="n">${esc(r.name)} <span class="tag run">${r._j} jours</span></div><div class="p">${esc(nm(r._c))} · ${r._p} module${r._p>1?"s":""} sur ${r._n}${r.city?" · "+esc(r.city):""}</div><div class="gact"><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${t}?text=${encodeURIComponent(msg(r))}">${t?"Relancer sur WhatsApp":"Relancer (choisir le contact)"}</a></div></li>`; }).join("")||`<li>Personne à relancer pour cette durée.</li>`}</ul>${L.length>30?`<p class="empty">Les 30 premiers sont affichés.</p>`:""}
+   <h3>Où ils s’arrêtent</h3>${Object.keys(at).length?`<div class="tscroll"><table class="gtab"><thead><tr><th>Cours</th><th>Ils sont</th><th>Apprenants</th></tr></thead><tbody>${Object.values(at).sort((a,b)=>b.k-a.k).slice(0,8).map(x=>`<tr><td>${esc(nm(x.c))}</td><td>${stop(x)}</td><td>${x.k}</td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">Aucun apprenant arrêté depuis 3 jours ou plus.</p>`}
+   <h3>Les questions les plus ratées</h3>${Object.keys(W).length?`<ul class="glist">${Object.values(W).sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,10).map(x=>`<li><div class="n">${esc(qt(x.c,x.k))}</div><div class="p">${esc(nm(x.c))} · ${x.p} apprenant${x.p>1?"s":""} · ${x.n} erreur${x.n>1?"s":""}</div></li>`).join("")}</ul><p class="empty">Si beaucoup d’apprenants ratent la même question, relisez la leçon ou la question.</p>`:`<p class="empty">Pas encore de données. Elles arrivent quand les apprenants font des quiz avec cette version.</p>`}`;
+  document.getElementById("relJ").onchange=e=>{ _relJ=+e.target.value; relAdmin(C,ST); };
+}
+/* Signature des attestations : toujours sur décision du formateur, jamais automatique */
+const _signed={};
+function certListAdmin(R){ const box=document.getElementById("gCertList"); if(!box) return; Object.assign(_signed,R.signed);
+  const L=Object.entries(R.want).sort((a,b)=>(b[1].d||0)-(a[1].d||0)), todo=L.filter(([k])=>!_signed[k]);
+  const nm=c=>(ADM_COURSES.find(x=>x[0]===c)||["",c])[1];
+  if(!L.length){ box.innerHTML=`<p class="empty">Aucune attestation pour le moment.</p>`; return; }
+  box.innerHTML=(todo.length?(ADMIN_K?`<p>Vérifiez que l’apprenant a bien suivi le cours et payé, puis signez.</p>`:`<label>Votre mot de passe formateur, pour signer<input class="field" type="password" id="sPass" autocomplete="off"></label><button class="btn" id="sOpen">Ouvrir la signature</button><p class="result" id="sRes"></p>`):`<p>✓ Toutes les attestations sont signées.</p>`)
+   +`<ul class="glist">${L.map(([k,v])=>`<li class="${_signed[k]?"done":"run"}"><div class="n">${esc(v.n)} <span class="tag ${_signed[k]?"done":"run"}">${_signed[k]?"Signée":"À signer"}</span></div><div class="p">${esc(nm(v.c))} · fini le ${new Date(v.d).toLocaleDateString("fr-FR")}</div><div class="p" dir="ltr">${esc(k)}</div>
+     <div class="gact">${_signed[k]?`<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Félicitations "+v.n+" ! Votre attestation « "+nm(v.c)+" » de Winner Mindset Academy est signée. Ouvrez ce lien sur le téléphone où vous suivez le cours, puis téléchargez à nouveau votre attestation : "+certUrl(k,v.n,_signed[k]))}">Envoyer par WhatsApp</a>`:(ADMIN_K?`<button class="btn" data-sg="${esc(k)}">Signer</button>`:"")}</div></li>`).join("")}</ul>`;
+  const o=document.getElementById("sOpen"); if(o) o.onclick=async()=>{ o.disabled=true; const r=document.getElementById("sRes"); r.textContent="Vérification…";
+    try{ const K=await keyFromPass(document.getElementById("sPass").value); const ck=await unwrapChineKey(K); if(!ck) throw new Error("pass"); ADMIN_K=K; CHINE_K=ck; certListAdmin(R); }catch(e){ r.textContent="Mot de passe incorrect."; o.disabled=false; } };
+  box.querySelectorAll("[data-sg]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.sg, v=R.want[k]; b.disabled=true;
+    try{ _signed[k]=await certSign(k,v.n); }catch(e){ toast("La signature a échoué."); b.disabled=false; return; }
+    let ok=true; try{ await firebase.database().ref("certs/"+k+"/s").set(_signed[k]); }catch(e){ ok=false; }
+    toast(ok?"Attestation signée. L’apprenant la recevra dans son application.":"Attestation signée. Envoyez-la par WhatsApp : la base n’a pas accepté la signature."); certListAdmin(R); });
+}
 /* Le registre « certs » est écrit seulement par le formateur : il reprend les attestations des apprenants qui ont terminé et n'ont pas été retirés */
 async function syncCertsAdmin(C, ST){
   const want={};
@@ -3147,8 +3344,9 @@ async function syncCertsAdmin(C, ST){
   const ref=firebase.database().ref("certs"), cur=(await withTimeout(ref.once("value"),20000)).val()||{};
   let changed=0;
   for(const k of Object.keys(cur)) if(!want[k]){ await ref.child(k).remove(); changed++; }
-  for(const [k,v] of Object.entries(want)) if(JSON.stringify(cur[k]||{})!==JSON.stringify(v)){ await ref.child(k).set(v); changed++; }
-  return {total:Object.keys(want).length, changed};
+  const signed={};
+  for(const [k,v] of Object.entries(want)){ const o=cur[k]||{}; if(o.n!==v.n||o.c!==v.c||o.d!==v.d){ await ref.child(k).set(v); changed++; delete o.s; } if(o.s && await certSigOK(k,v.n,o.s)) signed[k]=o.s; }
+  return {total:Object.keys(want).length, changed, want, signed};
 }
 
 /* Espace formateur : gestion des apprenants (connexion Google) */
@@ -3157,7 +3355,7 @@ let _gLive = null;
 async function renderGestion(){
   homeBtn.hidden=false;
   if(_gLive){ _gLive(); _gLive=null; }
-  app.innerHTML=`<article class="module wide"><div class="num">Espace formateur</div><h1>Gestion des apprenants</h1><p id="gInfo">Connexion…</p><div id="gBody"></div></article>`;
+  app.innerHTML=`<article class="module wide"><div class="num">Espace formateur</div><h1>${location.hash==="#suspects"?"🚨 Accès suspects":"Gestion des apprenants"}</h1><p id="gInfo">Connexion…</p><div id="gBody"></div></article>`;
   window.scrollTo(0,0);
   let fb;
   try{ fb=await withTimeout(fbReady(),15000); }catch(e){ document.getElementById("gInfo").textContent="Pas de connexion internet. Réessayez quand vous êtes connecté."; return; }
@@ -3175,11 +3373,15 @@ async function renderGestion(){
   }
   document.getElementById("gInfo").innerHTML=`Connecté : ${esc(a.currentUser.email)} <button class="linkbtn" id="gOut">Se déconnecter</button>`;
   document.getElementById("gOut").onclick=async()=>{ if(_gLive){ _gLive(); _gLive=null; } await a.signOut(); renderGestion(); };
+  if(location.hash==="#suspects"){ document.getElementById("gBody").innerHTML=`<p>Ici, tous les codes ouverts sur plusieurs téléphones. Ce peut être un code prêté ou vendu, ou un apprenant qui a changé de téléphone : vérifiez avant de bloquer.</p><div id="gPh"><p class="empty">Chargement…</p></div><div class="actions"><button class="btn ghost" id="phRe">Actualiser</button><a class="btn ghost" href="#gestion">Gestion des apprenants</a></div>`;
+    const go=async()=>{ try{ await phLoad(); }catch(e){ const b=document.getElementById("gPh"); if(b) b.innerHTML=`<p class="result">Lecture impossible : vérifiez la connexion et les règles de la base.</p>`; } }; document.getElementById("phRe").onclick=go; return go(); }
   document.getElementById("gBody").innerHTML=`
     <p class="empty" id="gUpd">Chargement…</p>
+    ${phCard()}
+    <h2>Qui relancer</h2><div id="gRel"><p class="empty">Chargement…</p></div>
     <h2>Les formateurs</h2><div id="gTr"><p class="empty">Chargement…</p></div>
     <h2>Les 15 cours de l’Académie</h2><div id="gCours"><p class="empty">Chargement…</p></div>
-    <h2>Registre des attestations</h2><p class="empty" id="gCerts">Mise à jour…</p>
+    <h2>Registre des attestations</h2><p class="empty" id="gCerts">Mise à jour…</p><div id="gCertList"></div>
     <h2>Cours 1 : Achat Chine–Afrique (détails)</h2>
     <div id="gStats"></div>
     <h2>Liste des inscrits à télécharger</h2>
@@ -3942,7 +4144,7 @@ function renderDayLimit(){
 }
 
 async function boot(){
-  try{ const h0=location.hash.replace("#",""); if(!/^(verifier|espace-formateur|gestion)/.test(h0)){ history.replaceState(null,"",location.pathname+location.search+"#langue"); } }catch(e){}
+  try{ const h0=location.hash.replace("#",""); if(!/^(verifier|espace-formateur|gestion|suspects)/.test(h0)){ history.replaceState(null,"",location.pathname+location.search+"#langue"); } }catch(e){}
   try{ render(); }catch(e){}
   if(state.access) state.access.role="";
   if(state.access && CRYPTO_OK && !state.revoked){ try{ UNLOCKED = await tryCode(state.access.name, state.access.code); if(UNLOCKED) state.access.role=LAST_ROLE; }catch(e){ UNLOCKED=null; } }
@@ -3955,9 +4157,9 @@ async function boot(){
    Un cours débloqué se télécharge sur le téléphone (toujours chiffré) ; la progression reste sur le téléphone
    et part vers le registre en ligne au retour du réseau. */
 const OFFT={
- fr:{dl:"Télécharger ce cours sur mon téléphone",dlS:"Pour lire et faire les quiz sans internet",run:"Téléchargement… gardez la page ouverte.",ok:"Cours téléchargé : il marche sans réseau",okS:"Votre progression partira quand le réseau reviendra",ko:"Le téléchargement a échoué. Vérifiez le réseau et la place libre, puis réessayez.",off:"Sans réseau : vos cours téléchargés marchent.",on:"Réseau revenu : envoi de votre progression.",vid:"Vous êtes sans réseau. Pour voir cette vidéo, connectez-vous à internet.",vidN:"Pour voir cette vidéo, il faut être connecté à internet.",csg:"📶 Étudier sans internet",csgS:"Les consignes en 5 étapes",sim:"🎮 Simulateur : négocier avec la Chine",simS:"500 000 FCFA à investir. Gagnerez-vous de l’argent ?"},
- en:{dl:"Download this course to my phone",dlS:"To read and take the quizzes without internet",run:"Downloading… keep this page open.",ok:"Course downloaded: it works offline",okS:"Your progress will be sent when the network returns",ko:"The download failed. Check the network and free space, then try again.",off:"Offline: your downloaded courses work.",on:"Back online: sending your progress.",vid:"You are offline. To watch this video, connect to the internet.",vidN:"You need an internet connection to watch this video.",csg:"📶 Study without internet",csgS:"The instructions in 5 steps",sim:"🎮 Simulator: negotiate with China",simS:"500,000 FCFA to invest. Will you make money?"},
- ar:{dl:"تنزيل هذه الدورة على هاتفي",dlS:"للقراءة والاختبارات دون إنترنت",run:"جارٍ التنزيل… أبقِ الصفحة مفتوحة.",ok:"تم تنزيل الدورة: تعمل دون شبكة",okS:"سيُرسل تقدمك عند عودة الشبكة",ko:"فشل التنزيل. تحقق من الشبكة والمساحة ثم أعد المحاولة.",off:"دون شبكة: دوراتك المنزّلة تعمل.",on:"عادت الشبكة: جارٍ إرسال تقدمك.",vid:"أنت دون شبكة. لمشاهدة هذا الفيديو اتصل بالإنترنت.",vidN:"لمشاهدة هذا الفيديو يجب الاتصال بالإنترنت.",csg:"📶 الدراسة دون إنترنت",csgS:"التعليمات في 5 خطوات",sim:"🎮 محاكٍ: التفاوض مع الصين",simS:"500 000 فرنك للاستثمار. هل ستربح؟"}};
+ fr:{dl:"Télécharger ce cours sur mon téléphone",dlS:"Pour lire et faire les quiz sans internet",run:"Téléchargement… gardez la page ouverte.",ok:"Cours téléchargé : il marche sans réseau",okS:"Votre progression partira quand le réseau reviendra",ko:"Le téléchargement a échoué. Vérifiez le réseau et la place libre, puis réessayez.",off:"Sans réseau : vos cours téléchargés marchent.",on:"Réseau revenu : envoi de votre progression.",vid:"Vous êtes sans réseau. Pour voir cette vidéo, connectez-vous à internet.",vidN:"Pour voir cette vidéo, il faut être connecté à internet.",csg:"📶 Étudier sans internet",csgS:"Les consignes en 5 étapes",sim:"🎮 Simulateur : négocier avec la Chine",simS:"500 000 FCFA à investir. Gagnerez-vous de l’argent ?",ttsT:"Pendant la lecture, touchez une phrase pour reprendre à cet endroit.",ttsS:["Lent","Normal","Rapide","Vitesse de lecture"],s_all:"Les simulateurs",s_boutique:"Simulateur : une boutique pendant un mois",s_projet:"Simulateur : un projet d’eau pendant un an",s_plainte:"Simulateur : une plainte à protéger",simsS:"Vous décidez, puis vous voyez le résultat"},
+ en:{dl:"Download this course to my phone",dlS:"To read and take the quizzes without internet",run:"Downloading… keep this page open.",ok:"Course downloaded: it works offline",okS:"Your progress will be sent when the network returns",ko:"The download failed. Check the network and free space, then try again.",off:"Offline: your downloaded courses work.",on:"Back online: sending your progress.",vid:"You are offline. To watch this video, connect to the internet.",vidN:"You need an internet connection to watch this video.",csg:"📶 Study without internet",csgS:"The instructions in 5 steps",sim:"🎮 Simulator: negotiate with China",simS:"500,000 FCFA to invest. Will you make money?",ttsT:"While it reads, tap a sentence to continue from there.",ttsS:["Slow","Normal","Fast","Reading speed"],s_all:"Simulators",s_boutique:"Simulator: a shop for one month",s_projet:"Simulator: a water project for one year",s_plainte:"Simulator: a complaint to protect",simsS:"You decide, then you see the result"},
+ ar:{dl:"تنزيل هذه الدورة على هاتفي",dlS:"للقراءة والاختبارات دون إنترنت",run:"جارٍ التنزيل… أبقِ الصفحة مفتوحة.",ok:"تم تنزيل الدورة: تعمل دون شبكة",okS:"سيُرسل تقدمك عند عودة الشبكة",ko:"فشل التنزيل. تحقق من الشبكة والمساحة ثم أعد المحاولة.",off:"دون شبكة: دوراتك المنزّلة تعمل.",on:"عادت الشبكة: جارٍ إرسال تقدمك.",vid:"أنت دون شبكة. لمشاهدة هذا الفيديو اتصل بالإنترنت.",vidN:"لمشاهدة هذا الفيديو يجب الاتصال بالإنترنت.",csg:"📶 الدراسة دون إنترنت",csgS:"التعليمات في 5 خطوات",sim:"🎮 محاكٍ: التفاوض مع الصين",simS:"500 000 فرنك للاستثمار. هل ستربح؟",ttsT:"أثناء القراءة المس جملة للمتابعة من ذلك المكان.",ttsS:["بطيء","عادي","سريع","سرعة القراءة"],s_all:"المحاكيات",s_boutique:"محاكٍ: دكان لمدة شهر",s_projet:"محاكٍ: مشروع مياه لمدة سنة",s_plainte:"محاكٍ: شكوى يجب حمايتها",simsS:"أنت تقرر ثم ترى النتيجة"}};
 const ot=()=>OFFT[state.uilang]||OFFT.fr, OFF_ON="serviceWorker" in navigator && "caches" in window && /^https?:$/.test(location.protocol);
 const csgLink=()=>`<a class="space csg" href="consignes.html"><span class="t">${ot().csg}</span><span class="s">${ot().csgS}</span></a>`, OFFP=new URL("./",location.href).pathname, CDATA="wma-data:"+OFFP, CLIBS="wma-libs:"+OFFP;
 const offObj=c=>c==="chine"?LOCKED:CLOCK[c];
@@ -4020,9 +4222,9 @@ function render(){
   if(h==="langue") return renderLangChoice();
   if(h==="bienvenue") return renderWelcome();
   if(h==="presentation") return renderPresentation();
-  if(h==="pays" || (!state.country && !["gestion","espace-formateur"].includes(h))) return renderCountry();
-  if(h==="ville" || (!state.city && !(state.profile&&state.profile.city) && !["gestion","espace-formateur"].includes(h))) return renderCity();
-  if(h==="gestion") return renderGestion();
+  if(h==="pays" || (!state.country && !["gestion","suspects","espace-formateur"].includes(h))) return renderCountry();
+  if(h==="ville" || (!state.city && !(state.profile&&state.profile.city) && !["gestion","suspects","espace-formateur"].includes(h))) return renderCity();
+  if(h==="gestion"||h==="suspects") return renderGestion();
   if(state.revoked && isLearner() && !["formateur","espace-formateur"].includes(h)) return renderRevoked();
   if(h===""||h==="ecole") return renderEcole();
   if(h.startsWith("c-")) return renderCourseRoute(h);
@@ -4040,6 +4242,7 @@ function render(){
   if(h==="cours-enfance") return renderCoursePage("pe");
   if(h==="cours-redaction") return renderCoursePage("red");
   if(h==="cours-ia") return renderCoursePage("ia");
+  if(h==="revision") return renderRevision();
   if(h==="programme") return renderProgramme();
   if(h==="salle") return UNLOCKED ? renderSalle() : renderSalleLocked();
   if(h==="profil" && UNLOCKED && isLearner()) return renderProfile();

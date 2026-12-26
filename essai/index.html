@@ -2595,7 +2595,7 @@ async function phGate(c,name,code){
   let mine=null; try{ mine=(await withTimeout(phRef(c,k,us.uid).once("value"),20000)).val(); }catch(e){ return "ok"; }
   if(mine && mine.st==="ok") return "ok"; if(mine && mine.st==="no") return "no";
   if(dev[us.uid] || !Object.keys(dev).length) return "ok";
-  let mode="bloquer"; try{ mode=(await withTimeout(firebase.database().ref("reglages/codes").once("value"),8000)).val()||"bloquer"; }catch(e){}
+  let mode="signaler"; try{ mode=(await withTimeout(firebase.database().ref("reglages/codes").once("value"),8000)).val()||"signaler"; }catch(e){}
   return mode==="signaler"?"ok":(mine&&mine.ask?"wait":"ask");
 }
 /* Affiche la demande ou l'attente dans « box » ; vrai si l'ouverture doit s'arrêter */
@@ -3275,8 +3275,8 @@ const phShow=n=>document.querySelectorAll("[data-phn]").forEach(e=>{ e.hidden=!n
 async function phCount(){ if(!document.querySelector("[data-phn]")||navigator.onLine===false) return; try{ const fb=await withTimeout(fbReady(),15000), a=fb.auth(); await new Promise(r=>{ const off=a.onAuthStateChanged(()=>{ off(); r(); }); }); if(!isAdminUser(a.currentUser)) return; await phLoad(); }catch(e){} }
 async function phLoad(){ const g=async p=>(await withTimeout(firebase.database().ref(p).once("value"),20000)).val()||{}; await phAdmin(await g("cours"),await g("students")); }
 /* Codes ouverts sur plusieurs téléphones */
-async function phAdmin(C,ST){ const box=document.getElementById("gPh"); if(!box&&!document.querySelector("[data-phn]")) return; let PH=null, mode="bloquer";
-  try{ PH=(await withTimeout(firebase.database().ref("phones").once("value"),20000)).val()||{}; try{ mode=(await firebase.database().ref("reglages/codes").once("value")).val()||"bloquer"; }catch(e){} }catch(e){}
+async function phAdmin(C,ST){ const box=document.getElementById("gPh"); if(!box&&!document.querySelector("[data-phn]")) return; let PH=null, mode="signaler";
+  try{ PH=(await withTimeout(firebase.database().ref("phones").once("value"),20000)).val()||{}; try{ mode=(await firebase.database().ref("reglages/codes").once("value")).val()||"signaler"; }catch(e){} }catch(e){}
   const nm=c=>(ADM_COURSES.find(x=>x[0]===c)||["",c])[1], L=[], now=Date.now();
   const add=(c,O)=>Object.entries(O||{}).forEach(([k,r])=>{ if(!r||!r.name) return; const D=r.devices||{}, P=((PH||{})[c]||{})[k]||{}, ids=[...new Set(Object.keys(D).concat(Object.keys(P)))];
     const T=ids.map(u=>{ const p=P[u]||{}; return {u,p,seen:Math.max(D[u]||0,p.t||0),st:p.st==="no"?"no":(p.ask&&p.st!=="ok"&&!D[u])?"ask":"on"}; }).sort((a,b)=>b.seen-a.seen);
