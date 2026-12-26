@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Négocier avec la Chine – Simulateur WMA</title>
+<meta name="claude:search" content="Simulateur interactif de commerce : on reçoit un budget en FCFA, on choisit un fournisseur chinois, on négocie le prix par messages, on paie, on expédie par avion ou bateau, puis on découvre son bénéfice ou sa perte et l'erreur la plus chère. Jeu sérieux de formation, en français, anglais et arabe, couleurs bleu nuit et or.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--navy:#002664;--gold:#FECB00;--red:#C60C30;--bg:#fff;--ink:#0d1b3a;--soft:#e9eef9;--line:#c3cde2;--mut:#4d5a78;--card:#fff;--me:#002664;--ok:#1d7a46;color-scheme:light}
+:root[data-theme=dark]{--bg:#0b1226;--ink:#eaf0ff;--soft:#182344;--line:#34426b;--mut:#a9b5d3;--card:#131d3a;--me:#2b55b5;--ok:#5fd394;--red:#ff6b84;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1226;--ink:#eaf0ff;--soft:#182344;--line:#34426b;--mut:#a9b5d3;--card:#131d3a;--me:#2b55b5;--ok:#5fd394;--red:#ff6b84;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,"Arial Narrow",Arial,sans-serif;line-height:1.12;margin:0}button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.w{max-width:760px;margin:0 auto;padding:0 16px}p{margin:0 0 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--navy);color:#fff}header .w{padding-top:12px}.top{display:flex;gap:10px;align-items:center;font-weight:700}.top span{flex:1}.top select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid #5b77ad;background:#0c3578;color:#fff;padding:0 8px}
+#sea{display:block;width:100%;height:auto}
+#boat{transition:transform 1.1s cubic-bezier(.3,.8,.3,1)}
+.bar{position:sticky;top:0;z-index:3;background:var(--gold);color:#1b1400}.bar .w{display:flex;justify-content:space-between;gap:12px;padding-block:9px;font-weight:700}.bar small{display:block;font-weight:400;font-size:14px;line-height:1.2}.bar b{font-size:20px;font-variant-numeric:tabular-nums}
+</style>
+<header><div class="w"><div class="top"><span>Winner Mindset Academy</span><label><select id="lang" aria-label="Langue"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></label></div></div>
+<svg id="sea" viewBox="0 0 760 210" role="img" aria-label="Chine, Douala, Tchad">
+<rect width="760" height="210" fill="#002664"/><circle cx="640" cy="52" r="26" fill="#FECB00"/><path d="M0 150q95-18 190 0t190 0 190 0 190 0v60H0z" fill="#0d49a8"/>
+<g fill="#C60C30"><rect x="14" y="112" width="44" height="18"/><rect x="60" y="112" width="44" height="18" fill="#FECB00"/><rect x="14" y="92" width="44" height="18" fill="#7fa6ee"/><rect x="60" y="92" width="44" height="18"/><rect x="37" y="72" width="44" height="18" fill="#FECB00"/></g><path d="M0 131h118l14 24H0z" fill="#fff"/><path d="M122 131V48h64M122 60l24-12M178 48v26" stroke="#fff" stroke-width="5" fill="none"/>
+<path d="M760 140H604l-22 16h178z" fill="#d9a44e"/><g fill="#8b5a24"><path d="M690 140v-26l22-14 22 14v26z"/><rect x="640" y="118" width="34" height="22"/></g><path d="M618 140c0-20 4-34 2-46m0 0c-10-6-18-2-22 4m22-4c-4-10-14-12-20-8m20 8c6-10 16-10 22-4m-22 4c12-4 18 2 20 8" stroke="#2f8f4f" stroke-width="5" fill="none"/>
+<g id="boat"><path d="M0 146h112l-14 26H16z" fill="#fff"/><path d="M4 154h104" stroke="#C60C30" stroke-width="5"/><rect x="18" y="130" width="22" height="15" fill="#FECB00"/><rect x="42" y="130" width="22" height="15" fill="#C60C30"/><rect x="30" y="114" width="22" height="15" fill="#7fa6ee"/><path d="M76 145v-34h20v34z" fill="#e9eef9"/><path d="M80 118h12" stroke="#002664" stroke-width="5"/></g>
+<path d="M0 178q48-10 95 0t95 0 95 0 95 0 95 0 95 0 95 0 95 0v32H0z" fill="#0a3c8d"/>
+</svg></header>
+<div class="bar"><div class="w"><div><small id="lc"></small><b id="cash"></b></div><div style="text-align:end"><small id="ld"></small><b id="days"></b></div></div></div>
+<style>
+main.w{padding-top:24px;padding-bottom:34px}main h1{font-size:clamp(28px,6.5vw,40px);margin-bottom:10px}main h2{font-size:24px;margin:22px 0 8px}
+.opt{display:block;width:100%;text-align:start;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}.opt:hover{border-color:var(--navy)}.opt[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}.opt strong{display:block;font-size:19px}.opt:disabled{opacity:.6;cursor:not-allowed}
+.opt .f{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mut);font-size:16px}.opt .f b{color:var(--ink)}
+.go{background:var(--gold);color:#1b1400;border:0;border-radius:12px;font-weight:700;padding:14px 20px;min-height:50px;width:100%;margin-top:6px}.gh{background:none;border:2px solid var(--line);border-radius:12px;padding:12px 16px;min-height:48px;width:100%;margin-top:10px}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.chat{background:var(--soft);border-radius:16px;padding:14px;display:grid;gap:10px;margin-bottom:16px}.m{max-width:86%;padding:10px 13px;border-radius:14px;background:var(--card);justify-self:start}.m.me{background:var(--me);color:#fff;justify-self:end}.m i{display:block;font-style:normal;font-size:15px;opacity:.85;margin-top:4px}
+.args{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.args button{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;min-height:56px}.args button[aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:#1b1400;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--navy)}:root[data-theme=dark] input{accent-color:var(--gold)}.big{font:700 30px Archivo,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}.row b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}.row.t{font-size:20px;font-weight:700;border:0}
+.res{border-radius:18px;padding:22px 18px;color:#fff;background:#1d7a46;margin-bottom:18px}.res.bad{background:#C60C30}.res .big{font-size:clamp(34px,10vw,54px);display:block;line-height:1.1}
+.best{border:3px solid var(--gold);border-radius:16px;padding:16px;margin:18px 0}.best h2{margin-top:0}
+footer{color:var(--mut);font-size:15px;padding-bottom:30px}
+</style>
+<main class="w" id="app" aria-live="polite"></main><footer class="w" id="foot"></footer>
+<script>
+{
+const $=i=>document.getElementById(i),R=600,BUD=500000;
+const T={
+fr:{cash:"Argent restant",days:"Temps écoulé",d:n=>n+(n>1?" jours":" jour"),h:"Votre commande en Chine",in:"Vous avez 500 000 FCFA. Achetez une marchandise en Chine, faites-la venir au Tchad et vendez-la. Personne ne vous dira si vous vous trompez : vous le verrez dans votre poche, à la fin.",pick:"Que voulez-vous vendre ?",
+prod:{l:"Lampes rechargeables",s:"Sacs à main",e:"Écouteurs sans fil"},fair:"Vente",abs:"Votre marché prend environ",pcs:"pièces",wt:"Poids",vol:"Volume",
+supH:"Trois fournisseurs vous répondent",supP:"Regardez plus que le prix.",yrs:n=>n+(n>1?" ans sur Alibaba":" an sur Alibaba"),moq:"minimum",note:"note",ta:"Trade Assurance : oui",nota:"Trade Assurance : non",
+sup:{f:["Usine Longue Étoile","Mme Lin","« Nous fabriquons nous-mêmes. Je peux vous montrer l’atelier. »"],t:["Comptoir du Pont de Jade","M. Zhao","« Petites quantités acceptées, mélange de modèles possible. »"],c:["Super Prix Dragon 88","Kevin","« Meilleur prix aujourd’hui seulement ! Continuons sur WhatsApp. »"]},
+nh:"Négociez le prix",np:"Choisissez un prix et un argument, puis envoyez. Un prix ridicule fâche le fournisseur.",yours:"Votre prix, par pièce",arg:{q:"J’ai d’autres devis",r:"Je commanderai souvent",p:"Je paie aujourd’hui",n:"C’est trop cher"},
+say:{q:x=>`J’ai reçu des offres plus basses. À ${x}, je commande maintenant.`,r:x=>`À ${x}, je fais un premier essai, puis je commande régulièrement.`,p:x=>`À ${x}, je paie aujourd’hui sur la plateforme.`,n:x=>`C’est trop cher. ${x} ?`},send:"Envoyer mon offre",take:x=>`Accepter ${x}`,
+r0:x=>`Bonjour ! Mon prix est de ${x} par pièce.`,r1:x=>`Bon argument. Je peux descendre à ${x}.`,r2:x=>`D’accord pour ${x}. Nous avons un accord.`,r3:x=>`À ce prix, je perds de l’argent. Je reste à ${x}.`,r4:x=>`C’est mon dernier prix : ${x}.`,rep:x=>`Vous l’avez déjà dit. ${x}, pas moins.`,zh:"Ce message en chinois, à copier pour vos vraies commandes :",
+sh:"Demander un échantillon ?",sp:"25 000 FCFA et 12 jours d’attente. Vous touchez le produit avant de payer le reste.",sy:"Oui, je veux l’échantillon",sn:"Non, je gagne du temps",ssc:"Kevin prend votre argent, promet l’envoi, puis demande encore des « frais de douane ». Aucun échantillon n’arrive.",ssl:"Changer de fournisseur",ssk:"Lui faire confiance quand même",
+qh:"Combien de pièces ?",qp:"L’argent qui reste doit aussi payer le transport.",gd:"Marchandise",air:"Avion",sea:"Bateau",left:"Reste après la marchandise",
+ph:"Comment payez-vous ?",pt:["Sur Alibaba, avec Trade Assurance","3 % de frais. Votre argent est protégé si la commande n’est pas conforme."],pw:["Western Union, hors de la plateforme","Le fournisseur vous fait 5 % de rabais. Aucune protection."],pno:"Kevin refuse Trade Assurance.",
+ch:"La marchandise est prête",cp:"Demandez-vous des photos et une vidéo avant l’expédition ? C’est gratuit et cela prend 2 jours.",cy:"Oui, je contrôle avant l’envoi",cn:"Non, qu’il expédie vite",
+th:"Avion ou bateau ?",ad:"environ",loan:"Il vous manque de l’argent : vous empruntez la différence, avec 15 % de frais.",see:"Voir mon résultat",
+win:"Vous avez gagné",lose:"Vous avez perdu",cost:"Dépenses",sale:"Ventes",rows:{goods:"Marchandise et frais de paiement",sample:"Échantillon",china:"Transport en Chine",ship:"Transport vers le Tchad",local:"Petits frais à l’arrivée",loan:"Frais de l’emprunt",refund:"Remboursement Trade Assurance",sales:"Argent des ventes"},unit:"Coût d’une pièce rendue au Tchad",
+ev:{scam:"Kevin a disparu avec votre argent. Rien n’a été envoyé.",wu:"Le fournisseur ne répond plus après le virement. Sans protection, l’argent est perdu.",wrong:"Une partie des pièces a la mauvaise couleur ou des défauts. Vous les vendez à moitié prix.",delay:"Le bateau est arrivé après la fête : vous vendez un peu moins cher.",good:"La marchandise est arrivée conforme.",over:"Vous avez commandé plus que votre marché ne peut prendre : le surplus se vend avec 30 % de rabais.",luck:"Vous avez payé sans protection et tout s’est bien passé. C’était de la chance."},
+must:"Il fallait :",bh:"L’erreur la plus chère",bn:"Aucune grosse erreur",bnp:"Avec la même chance, aucun autre choix ne vous aurait fait gagner beaucoup plus. Beau travail.",bp:x=>`Avec la même chance et tous vos autres choix, vous auriez eu ${x} de plus.`,
+fix:{sup:["Choisir l’usine vérifiée","Un prix très bas, un compte récent et une demande de quitter la plateforme : trois signes d’arnaque.",3],nego:["Négocier plus fermement","Le fournisseur pouvait descendre encore. Un argument vaut mieux que « trop cher ».",4],sample:["Demander un échantillon","25 000 FCFA d’échantillon évitent une commande ratée.",4],check:["Contrôler avant l’envoi","Les photos et la vidéo sont gratuites. Après le départ du bateau, il est trop tard.",5],pay:["Payer avec Trade Assurance","3 % de frais, c’est le prix de votre tranquillité.",6],ship_b:["Prendre le bateau","Pour du lourd ou du volumineux, l’avion mange le bénéfice.",7],ship_a:["Prendre l’avion","Pour du petit et léger, l’avion reste raisonnable et rapide.",7],qty:["Commander la bonne quantité","Trop de pièces ou pas assez : c’est votre marché qui décide.",9],nosample:["Se passer de l’échantillon cette fois","Le contrôle avant l’envoi suffisait ici. Pour un nouveau fournisseur, l’échantillon reste prudent.",4]},
+mod:n=>`À revoir : module ${n} du cours « Acheter en Chine ».`,again:"Recommencer avec une nouvelle chance",same:"Rejouer la même situation, en mieux",rec:x=>`Votre meilleur résultat : ${x}`,share:"Copier mon résultat",ok:"Résultat copié. Collez-le dans WhatsApp.",stext:(p,x)=>`J’ai joué au simulateur « Négocier avec la Chine » de Winner Mindset Academy (${p}) : ${x}. Fais mieux !`,next:"Continuer",
+foot:"Entreprises et personnes inventées. Prix d’exemple : 1 dollar = 600 FCFA, bateau 290 000 FCFA le m³, avion 11 000 FCFA le kilo (13 000 avec batterie). Les vrais tarifs changent : demandez toujours un devis."},
+en:{cash:"Money left",days:"Time spent",d:n=>n+(n>1?" days":" day"),h:"Your order from China",in:"You have 500,000 FCFA. Buy goods in China, bring them to Chad and sell them. Nobody will tell you when you make a mistake: you will see it in your pocket at the end.",pick:"What do you want to sell?",
+prod:{l:"Rechargeable lamps",s:"Handbags",e:"Wireless earphones"},fair:"Sells for",abs:"Your market takes about",pcs:"pieces",wt:"Weight",vol:"Volume",
+supH:"Three suppliers reply",supP:"Look beyond the price.",yrs:n=>n+(n>1?" years on Alibaba":" year on Alibaba"),moq:"minimum",note:"rating",ta:"Trade Assurance: yes",nota:"Trade Assurance: no",
+sup:{f:["Long Star Factory","Ms Lin","“We make it ourselves. I can show you the workshop.”"],t:["Jade Bridge Trading","Mr Zhao","“Small quantities welcome, mixed models possible.”"],c:["Super Price Dragon 88","Kevin","“Best price today only! Let’s continue on WhatsApp.”"]},
+nh:"Negotiate the price",np:"Choose a price and an argument, then send. A ridiculous price upsets the supplier.",yours:"Your price, per piece",arg:{q:"I have other quotes",r:"I will order often",p:"I pay today",n:"Too expensive"},
+say:{q:x=>`I received lower offers. At ${x}, I order now.`,r:x=>`At ${x}, I place a trial order, then order regularly.`,p:x=>`At ${x}, I pay today on the platform.`,n:x=>`Too expensive. ${x}?`},send:"Send my offer",take:x=>`Accept ${x}`,
+r0:x=>`Hello! My price is ${x} per piece.`,r1:x=>`Good argument. I can go down to ${x}.`,r2:x=>`Agreed at ${x}. We have a deal.`,r3:x=>`At that price I lose money. I stay at ${x}.`,r4:x=>`This is my final price: ${x}.`,rep:x=>`You already said that. ${x}, no less.`,zh:"This message in Chinese, to copy for your real orders:",
+sh:"Ask for a sample?",sp:"25,000 FCFA and 12 days. You hold the product before paying the rest.",sy:"Yes, I want the sample",sn:"No, I save time",ssc:"Kevin takes your money, promises to ship, then asks for more “customs fees”. No sample arrives.",ssl:"Change supplier",ssk:"Trust him anyway",
+qh:"How many pieces?",qp:"The money left must also pay for transport.",gd:"Goods",air:"Air",sea:"Sea",left:"Left after the goods",
+ph:"How do you pay?",pt:["On Alibaba, with Trade Assurance","3% fee. Your money is protected if the order is not as agreed."],pw:["Western Union, outside the platform","The supplier gives you 5% off. No protection."],pno:"Kevin refuses Trade Assurance.",
+ch:"The goods are ready",cp:"Do you ask for photos and a video before shipping? It is free and takes 2 days.",cy:"Yes, I check before shipping",cn:"No, ship fast",
+th:"Air or sea?",ad:"about",loan:"You are short of money: you borrow the difference, with a 15% fee.",see:"See my result",
+win:"You made",lose:"You lost",cost:"Spending",sale:"Sales",rows:{goods:"Goods and payment fees",sample:"Sample",china:"Transport in China",ship:"Transport to Chad",local:"Small costs on arrival",loan:"Loan fee",refund:"Trade Assurance refund",sales:"Money from sales"},unit:"Cost of one piece delivered in Chad",
+ev:{scam:"Kevin disappeared with your money. Nothing was shipped.",wu:"The supplier stopped replying after the transfer. Without protection, the money is lost.",wrong:"Some pieces have the wrong colour or defects. You sell them at half price.",delay:"The ship arrived after the holiday: you sell a little cheaper.",good:"The goods arrived as agreed.",over:"You ordered more than your market can take: the extra sells at 30% off.",luck:"You paid without protection and all went well. That was luck."},
+must:"You should have:",bh:"The most expensive mistake",bn:"No big mistake",bnp:"With the same luck, no other choice would have earned you much more. Good work.",bp:x=>`With the same luck and all your other choices, you would have had ${x} more.`,
+fix:{sup:["Chosen the verified factory","A very low price, a new account and a request to leave the platform: three signs of a scam.",3],nego:["Negotiated harder","The supplier could go lower. A real argument beats “too expensive”.",4],sample:["Asked for a sample","A 25,000 FCFA sample prevents a failed order.",4],check:["Checked before shipping","Photos and video are free. Once the ship has left, it is too late.",5],pay:["Paid with Trade Assurance","A 3% fee is the price of peace of mind.",6],ship_b:["Used sea freight","For heavy or bulky goods, air freight eats the profit.",7],ship_a:["Used air freight","For small, light goods, air stays reasonable and fast.",7],qty:["Ordered the right quantity","Too many or too few: your market decides.",9],nosample:["Skipped the sample this time","Checking before shipping was enough here. With a new supplier, a sample is still wise.",4]},
+mod:n=>`Review: module ${n} of the “Buy in China” course.`,again:"Start again with new luck",same:"Replay the same situation, better",rec:x=>`Your best result: ${x}`,share:"Copy my result",ok:"Result copied. Paste it in WhatsApp.",stext:(p,x)=>`I played the Winner Mindset Academy “Negotiate with China” simulator (${p}): ${x}. Beat me!`,next:"Continue",
+foot:"Invented companies and people. Example prices: 1 dollar = 600 FCFA, sea 290,000 FCFA per m³, air 11,000 FCFA per kilo (13,000 with a battery). Real rates change: always ask for a quote."},
+ar:{cash:"المال المتبقي",days:"الوقت المنقضي",d:n=>n+" يومًا",h:"طلبيتك من الصين",in:"لديك 500 000 فرنك. اشترِ بضاعة من الصين، وأحضرها إلى تشاد ثم بعها. لن يخبرك أحد إن أخطأت: سترى ذلك في جيبك في النهاية.",pick:"ماذا تريد أن تبيع؟",
+prod:{l:"مصابيح قابلة للشحن",s:"حقائب يد",e:"سماعات لاسلكية"},fair:"سعر البيع",abs:"سوقك يستوعب حوالي",pcs:"قطعة",wt:"الوزن",vol:"الحجم",
+supH:"ثلاثة موردين يجيبونك",supP:"انظر إلى أكثر من السعر.",yrs:n=>"على علي بابا منذ "+n+" سنة",moq:"الحد الأدنى",note:"التقييم",ta:"Trade Assurance: نعم",nota:"Trade Assurance: لا",
+sup:{f:["مصنع النجم الطويل","السيدة لين","«نحن نصنع بأنفسنا. يمكنني أن أريك الورشة.»"],t:["متجر جسر اليشم","السيد تشاو","«نقبل الكميات الصغيرة وخلط الموديلات.»"],c:["سوبر سعر دراغون 88","كيفن","«أفضل سعر اليوم فقط! لنواصل على الواتساب.»"]},
+nh:"فاوض على السعر",np:"اختر سعرًا وحجة ثم أرسل. السعر غير المعقول يغضب المورد.",yours:"سعرك للقطعة",arg:{q:"لدي عروض أخرى",r:"سأطلب بانتظام",p:"أدفع اليوم",n:"غالٍ جدًا"},
+say:{q:x=>`وصلتني عروض أقل. بسعر ${x} أطلب الآن.`,r:x=>`بسعر ${x} أبدأ بطلبية تجريبية ثم أطلب بانتظام.`,p:x=>`بسعر ${x} أدفع اليوم على المنصة.`,n:x=>`غالٍ جدًا. ${x}؟`},send:"أرسل عرضي",take:x=>`أقبل ${x}`,
+r0:x=>`مرحبًا! سعري ${x} للقطعة.`,r1:x=>`حجة جيدة. يمكنني النزول إلى ${x}.`,r2:x=>`موافق على ${x}. اتفقنا.`,r3:x=>`بهذا السعر أخسر. أبقى على ${x}.`,r4:x=>`هذا آخر سعر: ${x}.`,rep:x=>`قلت ذلك من قبل. ${x} وليس أقل.`,zh:"هذه الرسالة بالصينية، انسخها لطلبياتك الحقيقية:",
+sh:"هل تطلب عيّنة؟",sp:"25 000 فرنك و12 يومًا من الانتظار. تلمس المنتج قبل دفع الباقي.",sy:"نعم، أريد العيّنة",sn:"لا، أربح الوقت",ssc:"كيفن يأخذ مالك ويعد بالإرسال ثم يطلب «رسوم جمارك» إضافية. لا تصل أي عيّنة.",ssl:"أغيّر المورد",ssk:"أثق به رغم ذلك",
+qh:"كم قطعة؟",qp:"المال المتبقي يجب أن يدفع النقل أيضًا.",gd:"البضاعة",air:"الطائرة",sea:"الباخرة",left:"الباقي بعد البضاعة",
+ph:"كيف تدفع؟",pt:["على علي بابا مع Trade Assurance","رسوم 3%. مالك محمي إذا لم تكن الطلبية مطابقة."],pw:["ويسترن يونيون خارج المنصة","يمنحك المورد تخفيض 5%. دون أي حماية."],pno:"كيفن يرفض Trade Assurance.",
+ch:"البضاعة جاهزة",cp:"هل تطلب صورًا وفيديو قبل الشحن؟ هذا مجاني ويستغرق يومين.",cy:"نعم، أراقب قبل الشحن",cn:"لا، ليشحن بسرعة",
+th:"الطائرة أم الباخرة؟",ad:"حوالي",loan:"ينقصك المال: تقترض الفرق مع رسوم 15%.",see:"أرى نتيجتي",
+win:"ربحت",lose:"خسرت",cost:"المصاريف",sale:"المبيعات",rows:{goods:"البضاعة ورسوم الدفع",sample:"العيّنة",china:"النقل داخل الصين",ship:"النقل إلى تشاد",local:"مصاريف صغيرة عند الوصول",loan:"رسوم القرض",refund:"تعويض Trade Assurance",sales:"مال المبيعات"},unit:"كلفة القطعة الواصلة إلى تشاد",
+ev:{scam:"اختفى كيفن بمالك. لم يُرسل أي شيء.",wu:"لم يعد المورد يجيب بعد التحويل. دون حماية ضاع المال.",wrong:"بعض القطع بلون خاطئ أو بها عيوب. تبيعها بنصف السعر.",delay:"وصلت الباخرة بعد العيد: تبيع بسعر أقل قليلًا.",good:"وصلت البضاعة مطابقة.",over:"طلبت أكثر مما يستوعبه سوقك: الفائض يباع بتخفيض 30%.",luck:"دفعت دون حماية وسار كل شيء جيدًا. كان ذلك حظًا."},
+must:"كان يجب:",bh:"الخطأ الأغلى",bn:"لا خطأ كبير",bnp:"مع الحظ نفسه، لم يكن أي خيار آخر ليربحك أكثر بكثير. عمل جيد.",bp:x=>`مع الحظ نفسه وكل خياراتك الأخرى، كنت ستحصل على ${x} إضافية.`,
+fix:{sup:["اختيار المصنع الموثوق","سعر منخفض جدًا وحساب حديث وطلب مغادرة المنصة: ثلاث علامات احتيال.",3],nego:["التفاوض بحزم أكبر","كان المورد قادرًا على النزول أكثر. الحجة أفضل من «غالٍ جدًا».",4],sample:["طلب عيّنة","عيّنة بـ 25 000 فرنك تجنبك طلبية فاشلة.",4],check:["المراقبة قبل الشحن","الصور والفيديو مجانية. بعد مغادرة الباخرة يفوت الأوان.",5],pay:["الدفع مع Trade Assurance","رسوم 3% هي ثمن راحة بالك.",6],ship_b:["اختيار الباخرة","للبضاعة الثقيلة أو الكبيرة، الطائرة تأكل الربح.",7],ship_a:["اختيار الطائرة","للبضاعة الصغيرة الخفيفة، الطائرة معقولة وسريعة.",7],qty:["طلب الكمية المناسبة","كثير أو قليل: سوقك هو الذي يقرر.",9],nosample:["الاستغناء عن العيّنة هذه المرة","كانت المراقبة قبل الشحن كافية هنا. مع مورد جديد تبقى العيّنة حكيمة.",4]},
+mod:n=>`للمراجعة: الوحدة ${n} من دورة «الشراء من الصين».`,again:"ابدأ من جديد بحظ جديد",same:"أعد الموقف نفسه بشكل أفضل",rec:x=>`أفضل نتيجة لك: ${x}`,share:"انسخ نتيجتي",ok:"تم نسخ النتيجة. ألصقها في الواتساب.",stext:(p,x)=>`لعبت محاكي «التفاوض مع الصين» لأكاديمية وينر مايندسيت (${p}): ${x}. حاول أن تتفوق عليّ!`,next:"متابعة",
+foot:"الشركات والأشخاص من الخيال. أسعار للمثال: الدولار = 600 فرنك، الباخرة 290 000 فرنك للمتر المكعب، الطائرة 11 000 فرنك للكيلو (13 000 مع بطارية). الأسعار الحقيقية تتغير: اطلب دائمًا عرض سعر."}};
+const ZH={q:x=>`您好！我收到了其他供应商更低的报价。如果每件${x}美元，我现在就下单。`,r:x=>`您好！如果每件${x}美元，我先下一个试单，以后会定期订货。`,p:x=>`您好！如果每件${x}美元，我今天就在平台上付款。`,n:x=>`太贵了，能便宜一点吗？每件${x}美元可以吗？`};
+const P={l:{usd:2.6,sell:5000,kg:.4,m3:.002,bat:1,dem:120},s:{usd:4,sell:8000,kg:.5,m3:.006,bat:0,dem:90},e:{usd:2.2,sell:4000,kg:.08,m3:.0004,bat:1,dem:180}};
+const SUP={f:{l:1.22,fl:.97,yr:7,moq:80,st:4.7},t:{l:1.36,fl:1.14,yr:4,moq:30,st:4.5},c:{l:.68,fl:.6,yr:1,moq:20,st:4.9}};
+const LS="wma_sim_v1";let mem={};try{mem=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
+const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(mem))}catch(e){}};
+const rnd=()=>Array.from({length:4},()=>Math.random());
+let S=mem.s&&mem.s.luck?mem.s:{step:0,luck:rnd()},lg=mem.lg||"fr",copied=false;
+const t=()=>T[lg],nf=n=>{const s=String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+$)/g,lg==="en"?",":"\u202f");return (n<0?"−":"")+s},F=n=>nf(n)+(lg==="ar"?" فرنك":"\u00a0FCFA"),U=n=>n.toFixed(2).replace(".",lg==="fr"?",":".")+(lg==="ar"?" دولار":"\u00a0$");
+const goods=c=>c.qty*c.price*R*(c.pay==="w"?.95:1.03),ship=(c,m)=>m==="a"?c.qty*P[c.p].kg*(P[c.p].bat?13000:11000):c.qty*P[c.p].m3*290000,sdays=(c,m)=>m==="a"?(P[c.p].bat?20:12):75;
+function run(c,L){const p=P[c.p],x={goods:goods(c),sample:(c.lost||0)+(c.sample?25000:0),china:0,ship:0,local:0,loan:0,refund:0,sales:0},ev=[];
+ let days=3+(c.extra||0)+(c.sample?12:0);
+ const scam=c.sup==="c",wu=!scam&&c.pay==="w"&&L[1]<.3;
+ if(scam||wu){ev.push(scam?"scam":"wu");days+=30}
+ else{x.china=12000;x.ship=ship(c,c.ship);x.local=10000;days+=15+(c.check?2:0)+sdays(c,c.ship);
+  const pw=(c.sample&&c.check?.02:c.sample?.12:c.check?.15:.5)+(c.sup==="t"&&!(c.sample&&c.check)?.08:0),wrong=L[0]<pw,late=c.ship==="b"&&L[2]<.3;
+  const need=x.goods+x.sample+x.china+x.ship+x.local-BUD;if(need>0)x.loan=need*.15;
+  let price=p.sell*(late?.92:1);const n=c.qty,bad=wrong?Math.round(n*.35):0,ok=n-bad,full=Math.min(ok,p.dem),over=ok-full;
+  x.sales=full*price+over*price*.7+bad*price*.5;
+  if(wrong&&c.pay==="t")x.refund=bad*c.price*R*.5;
+  ev.push(wrong?"wrong":"good");if(late)ev.push("delay");if(over>0)ev.push("over");if(c.pay==="w")ev.push("luck")}
+ const cost=x.goods+x.sample+x.china+x.ship+x.local+x.loan;return{x,ev,days,cost,profit:x.sales+x.refund-cost,scam,wu}}
+function best(c,L){const b=run(c,L).profit,p=P[c.p],o=[];const tr=(k,ch)=>o.push([k,run({...c,...ch},L).profit-b]);
+ if(c.sup==="c")tr("sup",{sup:"f",price:p.usd*SUP.f.fl*1.05,pay:"t",qty:Math.max(c.qty>p.dem?p.dem:c.qty,SUP.f.moq)});
+ else{if(c.price>p.usd*SUP[c.sup].fl*1.03)tr("nego",{price:p.usd*SUP[c.sup].fl*1.02});if(!c.sample)tr("sample",{sample:1});else tr("nosample",{sample:0});if(!c.check)tr("check",{check:1});if(c.pay==="w")tr("pay",{pay:"t"});c.ship==="a"?tr("ship_b",{ship:"b"}):tr("ship_a",{ship:"a"});
+  let q=[c.qty,-1e12];for(let n=SUP[c.sup].moq;n<=p.dem+40;n+=10){const v=run({...c,qty:n},L).profit;if(v>q[1])q=[n,v]}o.push(["qty",q[1]-b])}
+ o.sort((a,z)=>z[1]-a[1]);return o[0]&&o[0][1]>8000?o[0]:null}
+const spent=()=>{let m=(S.lost||0)+(S.sample?25000:0);if(S.pay&&S.qty)m+=goods(S);return m},time=()=>(S.step>2?3:0)+(S.extra||0)+(S.sample?12:0)+(S.step>5?15:0)+(S.check?2:0);
+const esc=s=>s,B=(a,h,p)=>`<button class="opt" data-a="${a}" ${p||""}>${h}</button>`;
+function offer(){const o=S,s=SUP[o.sup],f=P[o.p].usd*s.fl,x=o.x,a=o.a;o.log.push(["me",x,a]);
+ const used=(o.used||[]).includes(a);o.used=[...(o.used||[]),a];o.round=(o.round||0)+1;
+ if(x>=o.price-.001){o.log.push(["r2",o.price]);o.deal=1;return}
+ if(x<f*.8){o.round++;o.log.push([o.round>=4?"r4":"r3",o.price]);return}
+ if(used){o.log.push([o.round>=4?"r4":"rep",o.price]);return}
+ const k={q:.6,r:.5,p:.42,n:.15}[a],np=Math.max(f,o.price-(o.price-Math.max(x,f))*k);
+ if(x>=f&&np-x<x*.035){o.price=x;o.deal=1;o.log.push(["r2",x]);return}
+ o.price=Math.round(np*100)/100;o.log.push([o.round>=4?"r4":"r1",o.price])}
+const pics={l:'<path d="M20 30h24l6 22H14z" fill="#FECB00"/><rect x="26" y="14" width="12" height="16" fill="#C60C30"/><path d="M12 58h40" stroke="currentColor" stroke-width="5"/>',s:'<path d="M12 26h40l5 32H7z" fill="#C60C30"/><path d="M22 26c0-18 20-18 20 0" stroke="currentColor" stroke-width="4" fill="none"/><rect x="28" y="34" width="8" height="8" fill="#FECB00"/>',e:'<rect x="10" y="28" width="44" height="28" rx="12" fill="#3d6fd1"/><circle cx="24" cy="22" r="8" fill="#FECB00"/><circle cx="40" cy="22" r="8" fill="#FECB00"/>'};
+function view(){const L=t(),p=P[S.p],A=$("app");let h="";
+ switch(S.step){
+ case 0:h=`<h1>${L.h}</h1><p>${L.in}</p><h2>${L.pick}</h2>`+Object.keys(P).map(k=>B("p:"+k,`<span style="display:flex;gap:14px;align-items:center"><svg width="56" height="56" viewBox="0 0 64 64" style="flex:none" aria-hidden="true">${pics[k]}</svg><span><strong>${L.prod[k]}</strong><span class="f"><span>${L.fair} <b>${F(P[k].sell)}</b></span><span>${L.abs} <b>${P[k].dem}</b> ${L.pcs}</span></span></span></span>`)).join("")+(mem.best!=null?`<p class="note">${L.rec(F(mem.best))}</p>`:"");break;
+ case 1:h=`<h1>${L.supH}</h1><p>${L.supP}</p>`+(S.luck[3]<.33?["c","f","t"]:S.luck[3]<.66?["t","c","f"]:["f","t","c"]).map(k=>{const s=SUP[k],n=L.sup[k];return B("s:"+k,`<strong>${n[0]}</strong><span class="f"><span><b>${U(p.usd*s.l)}</b></span><span>${L.moq} ${s.moq}</span><span>${L.yrs(s.yr)}</span><span>${L.note} ${String(s.st).replace(".",lg==="fr"?",":".")}/5</span><span>${k==="c"?L.nota:L.ta}</span></span><span>${n[1]} : ${n[2]}</span>`,S.no===k?"disabled":"")}).join("");break;
+ case 2:{const s=SUP[S.sup],lo=p.usd*s.l*.5;h=`<h1>${L.nh}</h1><div class="chat">`+S.log.map(m=>m[0]==="me"?`<div class="m me">${L.say[m[2]](U(m[1]))}</div>`:`<div class="m"><b>${L.sup[S.sup][1]}</b> · ${L[m[0]](U(m[1]))}</div>`).join("")+`</div>`;
+  if(!S.deal&&(S.round||0)<4){h+=`<p>${L.np}</p><label for="rx">${L.yours}</label><div class="big" id="ox">${U(S.x)}</div><input type="range" id="rx" min="${lo.toFixed(2)}" max="${S.price.toFixed(2)}" step="0.05" value="${S.x}"><div class="args">${["q","r","p","n"].map(a=>`<button data-a="a:${a}" aria-pressed="${S.a===a}">${L.arg[a]}</button>`).join("")}</div><button class="go" data-a="offer">${L.send}</button>`}
+  h+=`<button class="${S.deal||S.round>=4?"go":"gh"}" data-a="take">${L.take(U(S.price))}</button>`;const last=[...S.log].reverse().find(m=>m[0]==="me");if(last)h+=`<p class="note" style="margin-top:16px">${L.zh}<br><span lang="zh" dir="ltr">${ZH[last[2]](last[1].toFixed(2))}</span></p>`;break}
+ case 3:h=S.ghost?`<h1>${L.sh}</h1><p class="note">${L.ssc}</p>`+B("leave",`<strong>${L.ssl}</strong>`)+B("stay",`<strong>${L.ssk}</strong>`):`<h1>${L.sh}</h1><p>${L.sp}</p>`+B("smp:1",`<strong>${L.sy}</strong>`)+B("smp:0",`<strong>${L.sn}</strong>`);break;
+ case 4:{const c={...S,pay:"t"};h=`<h1>${L.qh}</h1><p>${L.qp} ${L.abs} <b>${p.dem}</b> ${L.pcs}.</p><div class="big"><span id="oq"></span></div><input type="range" id="rq" aria-label="${L.qh}" min="${SUP[S.sup].moq}" max="${qmax()}" step="10" value="${S.qty}"><div id="qi"></div><button class="go" data-a="q">${L.next}</button>`;break}
+ case 5:h=`<h1>${L.ph}</h1>`+B("pay:t",`<strong>${L.pt[0]}</strong>${S.sup==="c"?L.pno:L.pt[1]}`,S.sup==="c"?"disabled":"")+B("pay:w",`<strong>${L.pw[0]}</strong>${L.pw[1]}`);break;
+ case 6:h=`<h1>${L.ch}</h1><p>${L.cp}</p>`+B("chk:1",`<strong>${L.cy}</strong>`)+B("chk:0",`<strong>${L.cn}</strong>`);break;
+ case 7:h=`<h1>${L.th}</h1>`+["a","b"].map(m=>{const v=ship(S,m),sh=goods(S)+spentS()+12000+10000+v>BUD;return B("sh:"+m,`<strong>${m==="a"?L.air:L.sea}</strong><span class="f"><span><b>${F(v)}</b></span><span>${L.ad} ${L.d(sdays(S,m))}</span></span>${sh?`<span>${L.loan}</span>`:""}`)}).join("");break;
+ case 8:{const r=run(S,S.luck),b=best(S,S.luck),w=r.profit>=0,x=r.x;h=`<div class="res ${w?"":"bad"}">${w?L.win:L.lose}<span class="big">${F(Math.abs(r.profit))}</span>${L.days} : ${L.d(Math.round(r.days))}</div>`+r.ev.map(e=>`<p class="note">${L.ev[e]}</p>`).join("");
+  h+=b?(f=>`<section class="best"><h2>${L.bh}</h2><p>${L.must} <b>${f[0][0].toLowerCase()+f[0].slice(1)}.</b> ${f[1]}</p><p>${L.bp(F(b[1]))}</p><p style="margin:0">${L.mod(f[2])}</p></section>`)(L.fix[b[0]]):`<section class="best"><h2>${L.bn}</h2><p style="margin:0">${L.bnp}</p></section>`;
+  h+=`<h2>${L.cost}</h2>`+["goods","sample","china","ship","local","loan"].filter(k=>x[k]>0).map(k=>`<div class="row"><span>${L.rows[k]}</span><b>${F(-x[k])}</b></div>`).join("")+`<h2>${L.sale}</h2>`+["sales","refund"].filter(k=>x[k]>0||k==="sales").map(k=>`<div class="row"><span>${L.rows[k]}</span><b>${F(x[k])}</b></div>`).join("")+(x.sales?`<div class="row t"><span>${L.unit}</span><b>${F(r.cost/S.qty)}</b></div>`:"");
+  h+=`<button class="go" style="margin-top:18px" data-a="same">${L.same}</button><button class="gh" data-a="new">${L.again}</button><button class="gh" data-a="copy">${copied?L.ok:L.share}</button>`;break}}
+ A.innerHTML=lg==="fr"?h.replace(/ ([:;?!»%])/g,"\u00a0$1").replace(/« /g,"«\u00a0"):h;document.documentElement.lang=lg;document.documentElement.dir=lg==="ar"?"rtl":"ltr";$("lang").value=lg;$("foot").textContent=L.foot;$("lc").textContent=L.cash;$("ld").textContent=L.days;
+ let m,d;if(S.step===8){const r=run(S,S.luck);m=BUD+r.profit;d=r.days}else{m=BUD-spent();d=time()}$("cash").textContent=F(m);$("days").textContent=L.d(Math.round(d));
+ $("boat").style.transform=`translateX(${S.step===8&&run(S,S.luck).x.sales===0?150:140+S.step*42}px)`;
+ const rx=$("rx");if(rx)rx.oninput=()=>{S.x=+rx.value;$("ox").textContent=U(S.x)};const rq=$("rq");if(rq){const f=()=>{S.qty=+rq.value;const c={...S,pay:"t"},g=goods(c);$("oq").textContent=S.qty+" "+L.pcs;$("qi").innerHTML=[[L.gd,g],[L.left,BUD-spentS()-g],[L.air,ship(c,"a")],[L.sea,ship(c,"b")]].map(q=>`<div class="row"><span>${q[0]}</span><b>${F(q[1])}</b></div>`).join("")+"<br>"};rq.oninput=f;f()}
+ mem.s=S;mem.lg=lg;keep()}
+const spentS=()=>(S.lost||0)+(S.sample?25000:0);
+const qmax=()=>Math.max(SUP[S.sup].moq+10,Math.min(400,Math.floor((BUD-spentS())/(S.price*R*1.03)/10)*10));
+function start(l){S={step:0,luck:l||rnd()}}
+$("app").onclick=e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const[k,v]=b.dataset.a.split(":");let top=true;
+ if(k==="p"){S.p=v;S.step=1}else if(k==="s"){S.sup=v;S.price=Math.round(P[S.p].usd*SUP[v].l*100)/100;S.x=Math.round(S.price*.85*20)/20;S.a="q";S.log=[["r0",S.price]];S.used=[];S.round=0;S.deal=0;S.step=2}
+ else if(k==="a"){S.a=v;top=false}else if(k==="offer"){offer();S.x=Math.min(S.x,S.price);top=false}else if(k==="take"){S.step=3;S.sample=0;S.ghost=0}
+ else if(k==="smp"){if(v==="1"&&S.sup==="c"){S.lost=(S.lost||0)+25000;S.extra=(S.extra||0)+12;S.ghost=1}else{S.sample=+v;S.qty=Math.min(qmax(),Math.max(SUP[S.sup].moq,60));S.step=4}}
+ else if(k==="leave"){S.no="c";S.ghost=0;S.step=1}else if(k==="stay"){S.sample=0;S.ghost=0;S.qty=Math.min(qmax(),60);S.step=4}
+ else if(k==="q")S.step=5;else if(k==="pay"){S.pay=v;S.step=S.sup==="c"?8:6}else if(k==="chk"){S.check=+v;S.step=7}else if(k==="sh"){S.ship=v;S.step=8}
+ else if(k==="same")start(S.luck);else if(k==="new")start();else if(k==="copy"){const r=run(S,S.luck),x=(r.profit<0?t().lose:t().win)+" "+F(Math.abs(r.profit));top=false;try{navigator.clipboard.writeText(t().stext(t().prod[S.p],x)).then(()=>{copied=true;view();copied=false},()=>{})}catch(e){}}
+ if(S.step===8&&S.p&&k!=="copy"){const q=Math.round(run(S,S.luck).profit);if(mem.best==null||q>mem.best)mem.best=q}
+ view();if(top)scrollTo({top:Math.max(0,document.querySelector(".bar").offsetTop-2),behavior:"instant"})};
+$("lang").onchange=e=>{lg=e.target.value;view()};
+self.__sim={run,best,P,SUP};
+const h=window.claude&&claude.hot;if(h&&h.snapshot)h.snapshot(()=>({S,lg}));
+const go=d=>{if(d&&d.S){S=d.S;lg=d.lg}view()};h&&h.ready?h.ready(go):go(h&&h.data);
+}
+</script></body></html>

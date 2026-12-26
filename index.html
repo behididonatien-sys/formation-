@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Winner Mindset Academy</title>
 <meta name="description" content="Winner Mindset Academy (Tchad) : formations en ligne en français, anglais et arabe. Acheter en Chine sur Alibaba et vendre en Afrique, suivi-évaluation, gestion de projet, marketing digital, intelligence artificielle, création d'entreprise et formations pratiques. Attestation à la fin de chaque cours.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#002664"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="canonical" href="https://behididonatien-sys.github.io/formation-/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Winner Mindset Academy"><meta name="application-name" content="Winner Mindset Academy"><meta name="apple-mobile-web-app-title" content="Winner Mindset Academy">
@@ -18,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"></noscript>
 <style>
+#offbar{background:#FECB00;color:#1B1400;text-align:center;font-weight:700;padding:8px 14px;font-size:16px}.vnote{margin:0;padding:9px 14px;font-size:16px;line-height:1.4;color:var(--muted)}.vnote.off{background:#FECB00;color:#1B1400;font-weight:700}.space.offb:disabled{opacity:1;cursor:default}a.space{text-decoration:none;box-sizing:border-box}
 :root{
   --bg:#EEF2F8; --surface:#FFFFFF; --ink:#002664; --muted:#4F5D78;
   --accent:#FECB00; --accent-ink:#1B1400; --line:#C8D2E3; --red:#C60C30; --wm-blue:#002664; --ok:#2F7D4F; --ok-bg:#E3F1E7;
@@ -1191,6 +1193,7 @@ function renderEcole(){
     <div class="stats">${E.stats.map(x=>`<span>${x}</span>`).join("")}</div>
     <button class="ctybtn" data-go="pays">${flag(COUNTRY3[cty()].prof)}${R().countryNow(ctyName())}${userCity()&&userCity()!=="-" ? " · "+esc(cityLabel(userCity())) : ""} · <u>${R().change}</u></button>
   </section>
+  ${csgLink()}
   <div class="ecobtns"><button class="btn ghost" data-go="academie">${E.pres}</button><button class="btn ghost" data-go="nos-formateurs">${E.trainers}</button></div>
   <div class="ecobtns two"><button class="btn ghost" data-go="programme">${(PGL[L]||PGL.fr).btn}</button><button class="btn ghost" data-go="equipe">${(EQ[L]||EQ.fr).team}</button><button class="btn ghost" data-go="realisations">${(EQ[L]||EQ.fr).ach}</button><button class="btn ghost" data-go="strategies">${(EQ[L]||EQ.fr).str}</button><button class="btn ghost" data-go="pratiques">🛠️ ${(PRAT[L]||PRAT.fr).btn}</button><button class="btn ghost" data-go="partenaires">🤝 ${(PARTL[L]||PARTL.fr).btn}</button></div>
   <div class="startbox"><h2>${E.catTitle}</h2><p>${E.catSub}</p></div>
@@ -1510,6 +1513,9 @@ function renderHome(){
     <button class="ctybtn" data-go="pays">${flag(COUNTRY3[cty()].prof)}${R().countryNow(ctyName())}${userCity()&&userCity()!=="-" ? " · "+esc(cityLabel(userCity())) : ""} · <u>${R().change}</u></button>
     ${UNLOCKED ? "" : `<button class="btn unlockbig" data-go="inscription">${pu().unlockBtn}</button>`}
   </section>
+  ${UNLOCKED ? offBtn("chine") : ""}
+  ${csgLink()}
+  <a class="space simlink" href="simulateur.html"><span class="t">${ot().sim}</span><span class="s">${ot().simS}</span></a>
   <div class="startbox"><h2>${R().startTitle}</h2><p>${R().startSub}</p></div>
   ${state.uilang!=="ar"||true ? `<button class="space" data-go="intro" onclick="setTimeout(()=>{const v=document.getElementById('videos'); if(v) v.scrollIntoView();},400)"><span class="t">🎬 ${({fr:"Les vidéos du formateur",en:"The trainer’s videos",ar:"فيديوهات المدرب"})[state.uilang]||"Les vidéos du formateur"}</span><span class="s">${({fr:"6 vidéos pas à pas : Alibaba.com, recherche, négociation, paiement",en:"6 step-by-step videos (in French)",ar:"6 فيديوهات خطوة بخطوة (بالفرنسية)"})[state.uilang]||""}</span></button>` : ""}
   <button class="space acadcard" data-go="academie"><img src="${CERT_LOGO}" alt=""><span><span class="t">${(ACAD[state.uilang]||ACAD.fr).card}</span><span class="s">${(ACAD[state.uilang]||ACAD.fr).cardSub}</span></span></button>
@@ -2191,12 +2197,15 @@ async function maskFor(name, nonce){
   const h=await crypto.subtle.digest("SHA-256", new TextEncoder().encode("wma-code|"+normName(name)+"|"+hex));
   return new Uint8Array(h).slice(0,16);
 }
+const dataUrl = o => o.f+"?v="+encodeURIComponent(o.iv);
 async function ctOf(o){
   if(o.ct) return o.ct;
-  if(!o._ct){ let t=null;
-    for(let a=0;a<3 && t===null;a++){ try{ const r=await fetch(o.f); if(r.ok) t=(await r.text()).trim(); }catch(e){} if(t===null) await new Promise(r=>setTimeout(r,1500)); }
-    if(t===null) throw new Error("ct"); o._ct=t; }
-  return o._ct;
+  if(o._ct) return o._ct;
+  if(o._ko && Date.now()-o._ko<15000) throw new Error("ct");
+  if(!o._p) o._p=(async()=>{ let t=null; const n=navigator.onLine===false?1:3;
+    for(let a=0;a<n && t===null;a++){ try{ const r=await fetch(dataUrl(o)); if(r.ok) t=(await r.text()).trim(); }catch(e){} if(t===null && a<n-1) await new Promise(r=>setTimeout(r,1500)); }
+    o._p=null; if(t===null){ o._ko=Date.now(); throw new Error("ct"); } o._ko=0; return o._ct=t; })();
+  return o._p;
 }
 async function decryptWithKey(raw){
   const key=await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
@@ -2518,6 +2527,7 @@ function startTrainerBeat(){ if(_tBeat || !trainerName()) return;
   document.addEventListener("visibilitychange", ()=>syncTrainer(true));
   window.addEventListener("hashchange", ()=>setTimeout(()=>syncTrainer(true),300)); }
 async function restoreCourses(){
+  await Promise.all(Object.keys(CLOCK).filter(c=>((state.acad||{})[c]||{}).code).map(c=>ctOf(CLOCK[c]).catch(()=>{})));
   for(const c of Object.keys(CLOCK)){ const s=(state.acad||{})[c]; if(s){ s.role=""; } if(s && s.code && !CUNL[c]){ try{ const d=await tryCourseCode(c, s.name, s.code); if(d){ s.role=LAST_ROLE; if(s.revoked) CPEND[c]=d; else CUNL[c]=d; } }catch(e){} } }
   setTimeout(()=>Object.keys(Object.assign({},CUNL,CPEND)).forEach(c=>syncCourse(c,true)),0);
 }
@@ -2618,6 +2628,8 @@ function renderCourseHome(c){
   app.innerHTML = `<button class="backacad" data-go="ecole">‹ ${(ECOLE[state.uilang]||ECOLE.fr).all}</button>
   <article class="module"><div class="num">Winner Mindset Academy</div><h1>${ctitle(c)}</h1>
    <div class="trtop"><img src="${THUMB}" alt=""><div><p>${X.learner} <strong>${esc(s.name||"")}</strong></p></div></div>
+   ${offBtn(c)}
+   ${csgLink()}
    <ol class="route">
     ${stop("open","i",`c-${c}-intro`,X.intro,X.free)}
     ${D.mods.map((m,i)=>{ const cls=cIsDone(c,i)?"done":(cIsOpen(c,i)?"open":"locked");
@@ -2627,7 +2639,7 @@ function renderCourseHome(c){
     ${stop(s.finalT?"done":(all?"open":"locked"), s.finalT?"✓":"★", `c-${c}-final`, X.final, s.finalT?X.fDone(s.final):(all?X.finalSub(CFINAL_PASS):X.finalLocked))}
     ${stop(s.finalT?"open":"locked","🎓",`c-${c}-cert`,X.cert,s.finalT?X.free:X.certLocked)}
    </ol></article>`;
-  cBind(); window.scrollTo(0,0); syncCourse(c);
+  cBind(); window.scrollTo(0,0); syncCourse(c); offAuto();
 }
 const cTables = h => (h||"").replace(/<table/g,'<div class="tablebox"><table').replace(/<\/table>/g,'</table></div>');
 function cBrand(){ document.getElementById("brand").textContent = state.uilang==="ar" ? "أكاديمية وينر مايندسيت" : "Winner Mindset Academy"; }
@@ -3936,8 +3948,60 @@ async function boot(){
   if(state.access && CRYPTO_OK && !state.revoked){ try{ UNLOCKED = await tryCode(state.access.name, state.access.code); if(UNLOCKED) state.access.role=LAST_ROLE; }catch(e){ UNLOCKED=null; } }
   if(CRYPTO_OK) await restoreCourses();
   render();
-  syncStudent(); syncTrainer(true); startTrainerBeat();
+  syncStudent(); syncTrainer(true); startTrainerBeat(); offBoot();
 }
+
+/* ============ Académie sans réseau ============
+   Un cours débloqué se télécharge sur le téléphone (toujours chiffré) ; la progression reste sur le téléphone
+   et part vers le registre en ligne au retour du réseau. */
+const OFFT={
+ fr:{dl:"Télécharger ce cours sur mon téléphone",dlS:"Pour lire et faire les quiz sans internet",run:"Téléchargement… gardez la page ouverte.",ok:"Cours téléchargé : il marche sans réseau",okS:"Votre progression partira quand le réseau reviendra",ko:"Le téléchargement a échoué. Vérifiez le réseau et la place libre, puis réessayez.",off:"Sans réseau : vos cours téléchargés marchent.",on:"Réseau revenu : envoi de votre progression.",vid:"Vous êtes sans réseau. Pour voir cette vidéo, connectez-vous à internet.",vidN:"Pour voir cette vidéo, il faut être connecté à internet.",csg:"📶 Étudier sans internet",csgS:"Les consignes en 5 étapes",sim:"🎮 Simulateur : négocier avec la Chine",simS:"500 000 FCFA à investir. Gagnerez-vous de l’argent ?"},
+ en:{dl:"Download this course to my phone",dlS:"To read and take the quizzes without internet",run:"Downloading… keep this page open.",ok:"Course downloaded: it works offline",okS:"Your progress will be sent when the network returns",ko:"The download failed. Check the network and free space, then try again.",off:"Offline: your downloaded courses work.",on:"Back online: sending your progress.",vid:"You are offline. To watch this video, connect to the internet.",vidN:"You need an internet connection to watch this video.",csg:"📶 Study without internet",csgS:"The instructions in 5 steps",sim:"🎮 Simulator: negotiate with China",simS:"500,000 FCFA to invest. Will you make money?"},
+ ar:{dl:"تنزيل هذه الدورة على هاتفي",dlS:"للقراءة والاختبارات دون إنترنت",run:"جارٍ التنزيل… أبقِ الصفحة مفتوحة.",ok:"تم تنزيل الدورة: تعمل دون شبكة",okS:"سيُرسل تقدمك عند عودة الشبكة",ko:"فشل التنزيل. تحقق من الشبكة والمساحة ثم أعد المحاولة.",off:"دون شبكة: دوراتك المنزّلة تعمل.",on:"عادت الشبكة: جارٍ إرسال تقدمك.",vid:"أنت دون شبكة. لمشاهدة هذا الفيديو اتصل بالإنترنت.",vidN:"لمشاهدة هذا الفيديو يجب الاتصال بالإنترنت.",csg:"📶 الدراسة دون إنترنت",csgS:"التعليمات في 5 خطوات",sim:"🎮 محاكٍ: التفاوض مع الصين",simS:"500 000 فرنك للاستثمار. هل ستربح؟"}};
+const ot=()=>OFFT[state.uilang]||OFFT.fr, OFF_ON="serviceWorker" in navigator && "caches" in window && /^https?:$/.test(location.protocol);
+const csgLink=()=>`<a class="space csg" href="consignes.html"><span class="t">${ot().csg}</span><span class="s">${ot().csgS}</span></a>`, OFFP=new URL("./",location.href).pathname, CDATA="wma-data:"+OFFP, CLIBS="wma-libs:"+OFFP;
+const offObj=c=>c==="chine"?LOCKED:CLOCK[c];
+const offHas=c=>!!offObj(c) && (state.off||{})[OFFP+c]===offObj(c).iv;
+async function offDownload(c){
+  const o=offObj(c), D=c==="chine"?UNLOCKED:CUNL[c]; if(!o||!D) throw new Error("fermé");
+  await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
+  const k=await caches.open(CDATA), u=dataUrl(o);
+  if(!await k.match(u)){ const r=await fetch(u); if(!r.ok) throw new Error("réseau"); await k.put(u,r); }
+  for(const old of await k.keys()){ const x=new URL(old.url); if(x.pathname.endsWith("/"+o.f) && old.url!==new URL(u,location.href).href) await k.delete(old); }
+  const im=[...new Set((JSON.stringify(D).match(/videos\/img\/[\w.-]+\.(?:jpg|png|svg)/g)||[]))];
+  await Promise.all(im.map(async f=>{ if(!await k.match(f)){ const r=await fetch(f); if(r.ok) await k.put(f,r); } }));
+  const l=await caches.open(CLIBS);
+  for(const f of ["https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"]){ try{ if(!await l.match(f)) await l.put(f,await fetch(f,{mode:"no-cors"})); }catch(e){} }
+  try{ if(navigator.storage && navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
+  state.off=Object.assign({},state.off,{[OFFP+c]:o.iv}); save();
+}
+let _noSW=false;
+function offBtn(c){ if(!OFF_ON||_noSW) return ""; const T=ot(), y=offHas(c);
+  return `<button class="space offb" data-off="${c}" ${y?"disabled":""}><span class="t">${y?"✓ "+T.ok:"⬇ "+T.dl}</span><span class="s">${y?T.okS:T.dlS}</span></button>`; }
+document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.closest("[data-off]"); if(!b||b.disabled) return;
+  const c=b.dataset.off, T=ot(); b.disabled=true; b.querySelector(".s").textContent=T.run;
+  try{ await offDownload(c); b.outerHTML=offBtn(c); toast(T.ok); }catch(err){ b.disabled=false; b.querySelector(".s").textContent=T.ko; } });
+function offBar(){ vidNotes(); let d=document.getElementById("offbar"); const off=navigator.onLine===false;
+  if(off && !d){ d=document.createElement("div"); d.id="offbar"; d.setAttribute("role","status"); document.querySelector("header.top").after(d); }
+  if(d){ d.hidden=!off; d.textContent=ot().off; } }
+async function offSend(){ offBar(); try{ await syncStudent(); }catch(e){} for(const c of Object.keys(CUNL)){ try{ await syncCourse(c,true); }catch(e){} } }
+window.addEventListener("offline",offBar);
+window.addEventListener("online",()=>{ offAuto(); offSend().then(()=>{ if(state.uilang) toast(ot().on); }); });
+/* Sous chaque vidéo : elle demande internet ; en jaune quand le téléphone est sans réseau */
+function vidNotes(){ const off=navigator.onLine===false, T=ot();
+  document.querySelectorAll("video").forEach(v=>{ let p=v.nextElementSibling; if(!p||!p.classList.contains("vnote")){ p=document.createElement("p"); p.className="vnote"; p.setAttribute("role","note"); v.after(p); }
+    const t="📶 "+(off?T.vid:T.vidN); if(p.textContent!==t) p.textContent=t; p.classList.toggle("off",off); }); }
+new MutationObserver(vidNotes).observe(document.getElementById("app"),{childList:true,subtree:true});
+document.addEventListener("play",e=>{ if(e.target.tagName==="VIDEO" && navigator.onLine===false && !e.target.buffered.length){ e.target.pause(); toast(ot().vid); } },true);
+async function offBoot(){ offBar(); if(!OFF_ON) return;
+  try{ await navigator.serviceWorker.register("sw.js"); }catch(e){ _noSW=true; document.querySelectorAll("[data-off]").forEach(b=>b.remove()); return; }
+  if(navigator.onLine===false) return;
+  await offAuto(); }
+/* Tout cours débloqué se garde seul sur le téléphone ; si le cours a changé en ligne, la nouvelle version remplace l'ancienne */
+let _offRun=null;
+function offAuto(){ if(!OFF_ON || navigator.onLine===false) return Promise.resolve(); if(_offRun) return _offRun;
+  _offRun=(async()=>{ for(const c of ["chine"].concat(Object.keys(CLOCK))) if((c==="chine"?UNLOCKED:CUNL[c]) && !offHas(c)){ try{ await offDownload(c); const b=document.querySelector('[data-off="'+c+'"]'); if(b) b.outerHTML=offBtn(c); }catch(e){} } })().finally(()=>{ _offRun=null; });
+  return _offRun; }
 
 /* Navigation */
 function render(){
