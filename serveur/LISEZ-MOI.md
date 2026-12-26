@@ -9,3 +9,9 @@ Le jour de la mise en service :
 3. Coller `prof-ia-worker.js` dans le Worker, lier la base sous le nom `DB`.
 4. Ajouter la clé comme secret, sous le nom `ANTHROPIC_API_KEY`. Jamais sur GitHub.
 5. Mettre l'adresse du Worker dans `PROF_URL` (`prof-ia.html`), puis brancher le bouton « Poser une question à l’assistant » dans les leçons.
+
+## Texte de présentation, à afficher le jour de la mise en service
+
+- FR : Vous suivez le cours de votre formateur, et vous avez en plus un assistant qui répond à vos questions, même la nuit. Pour les cas difficiles, le formateur vous répond lui-même.
+- EN : You follow your trainer's course, and you also have an assistant that answers your questions, even at night. For difficult cases, the trainer answers you himself.
+- AR (à relire) : أنت تتابع دورة مدرّبك، ومعك أيضًا مساعد يجيب عن أسئلتك حتى في الليل. وفي الحالات الصعبة يجيبك المدرب بنفسه.
