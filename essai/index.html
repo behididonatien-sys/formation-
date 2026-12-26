@@ -2905,7 +2905,7 @@ function renderAdmin(){
   homeBtn.hidden=false;
   if(!ADMIN_K){
     app.innerHTML=`<article class="module"><div class="num">Espace formateur</div><h1>Créer les codes d’accès</h1>
-      ${phCard()}<a class="space" href="#gestion"><span class="t">Gestion des apprenants et statistiques</span><span class="s">Qui est en ligne, progression, attestations, pays, villes, hommes et femmes ; retirer ou rétablir un accès</span></a>
+      ${phCard()}${profCard()}<a class="space" href="#gestion"><span class="t">Gestion des apprenants et statistiques</span><span class="s">Qui est en ligne, progression, attestations, pays, villes, hommes et femmes ; retirer ou rétablir un accès</span></a>
       <p>Entrez votre mot de passe formateur. Ne le donnez jamais à personne.</p>
       <input class="field" id="aPass" type="password" autocomplete="off" dir="ltr">
       <button class="btn" id="aOk">Ouvrir</button><p class="result" id="aRes" aria-live="polite"></p></article>`;
@@ -2919,7 +2919,7 @@ function renderAdmin(){
     return;
   }
   app.innerHTML=`<article class="module"><div class="num">Espace formateur</div><h1>Créer un code d’accès</h1>
-    ${phCard()}<a class="space" href="#gestion"><span class="t">Gestion des apprenants et statistiques</span><span class="s">Qui est en ligne, progression, attestations, pays, villes, hommes et femmes ; retirer ou rétablir un accès</span></a>
+    ${phCard()}${profCard()}<a class="space" href="#gestion"><span class="t">Gestion des apprenants et statistiques</span><span class="s">Qui est en ligne, progression, attestations, pays, villes, hommes et femmes ; retirer ou rétablir un accès</span></a>
     <p>Vérifiez d’abord le paiement dans vos SMS Airtel Money ou Moov Money. Ensuite, écrivez le nom de l’élève et créez son code.</p>
     <label>Nom complet de l’élève (prénom et nom)<input class="field" id="sName"></label>
     <label>Numéro WhatsApp de l’élève (8 chiffres)<input class="field" id="sTel" type="tel" inputmode="tel" dir="ltr"></label>
@@ -3269,6 +3269,10 @@ async function loadTrainersAdmin(){
     try{ await firebase.database().ref("formateurs/"+k+"/status").set(a); toast("Modification enregistrée."); loadTrainersAdmin(); }
     catch(e){ toast("Échec : vérifiez la connexion et les règles de la base."); } });
 }
+/* Prof IA : le serveur reconnaît le formateur à cette signature, valable 12 heures */
+const profCard=()=>`<a class="space" href="prof-ia.html" data-prof><span class="t">🤖 Prof IA <span class="tag run">Démonstration</span></span><span class="s">Tableau de bord, questions des apprenants, budget et consignes</span></a>`;
+document.addEventListener("click",async e=>{ const a=e.target.closest&&e.target.closest("[data-prof]"); if(!a) return; e.preventDefault();
+  try{ if(ADMIN_K){ await sigSign("","",new Uint8Array(1)); const t=Date.now(), s=new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"}, _sigKey, new TextEncoder().encode("wma-prof|"+t))); sessionStorage.setItem("wma_prof",t+"."+b64u(s)); } }catch(x){} location.href=a.href; });
 /* Rubrique « Accès suspects » de l'espace formateur, avec son compteur */
 const phCard=()=>{ setTimeout(phCount,300); return `<a class="space susp" href="#suspects"><span class="t">🚨 Accès suspects <span class="tag rouge" data-phn hidden></span></span><span class="s">Un même code sur plusieurs téléphones : noms, quartier, ville, pays ; autoriser ou bloquer</span></a>`; };
 const phShow=n=>document.querySelectorAll("[data-phn]").forEach(e=>{ e.hidden=!n; e.textContent=n; });
