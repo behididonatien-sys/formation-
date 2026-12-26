@@ -3270,7 +3270,7 @@ async function loadTrainersAdmin(){
     catch(e){ toast("Échec : vérifiez la connexion et les règles de la base."); } });
 }
 /* Prof IA : le serveur reconnaît le formateur à cette signature, valable 12 heures */
-const profCard=()=>`<a class="space" href="prof-ia.html" data-prof><span class="t">🤖 Prof IA <span class="tag run">Démonstration</span></span><span class="s">Tableau de bord, questions des apprenants, budget et consignes</span></a>`;
+const profCard=x=>`<a class="space" href="prof-ia.html" data-prof><span class="t">💬 Assistant du formateur <span class="tag run">Démonstration</span></span><span class="s">${x||"Questions des apprenants, réponses, budget et consignes"}</span></a>`;
 document.addEventListener("click",async e=>{ const a=e.target.closest&&e.target.closest("[data-prof]"); if(!a) return; e.preventDefault();
   try{ if(ADMIN_K){ await sigSign("","",new Uint8Array(1)); const t=Date.now(), s=new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"}, _sigKey, new TextEncoder().encode("wma-prof|"+t))); sessionStorage.setItem("wma_prof",t+"."+b64u(s)); } }catch(x){} location.href=a.href; });
 /* Rubrique « Accès suspects » de l'espace formateur, avec son compteur */
@@ -3382,6 +3382,7 @@ async function renderGestion(){
   document.getElementById("gBody").innerHTML=`
     <p class="empty" id="gUpd">Chargement…</p>
     ${phCard()}
+    ${profCard("44 questions aujourd’hui · 294 FCFA dépensés ce mois · 1 réponse à vérifier (chiffres inventés)")}
     <h2>Qui relancer</h2><div id="gRel"><p class="empty">Chargement…</p></div>
     <h2>Les formateurs</h2><div id="gTr"><p class="empty">Chargement…</p></div>
     <h2>Les 15 cours de l’Académie</h2><div id="gCours"><p class="empty">Chargement…</p></div>
