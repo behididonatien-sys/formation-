@@ -1,7 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://behididonatien-sys.github.io/formation-/</loc>
     <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://behididonatien-sys.github.io/formation-/galerie.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <image:image><image:loc>https://behididonatien-sys.github.io/formation-/photos/winner-mindset-academy-logo.jpg</image:loc></image:image>
+    <image:image><image:loc>https://behididonatien-sys.github.io/formation-/photos/behidi-donatien-fondateur-winner-mindset-academy.jpg</image:loc></image:image>
+    <image:image><image:loc>https://behididonatien-sys.github.io/formation-/photos/winner-mindset-academy-formation-abeche-2026.jpg</image:loc></image:image>
+    <image:image><image:loc>https://behididonatien-sys.github.io/formation-/photos/winner-mindset-academy-programme-achat-en-chine.jpg</image:loc></image:image>
+    <image:image><image:loc>https://behididonatien-sys.github.io/formation-/photos/winner-mindset-academy-formation-alibaba-tchad.jpg</image:loc></image:image>
+    <image:image><image:loc>https://behididonatien-sys.github.io/formation-/photos/winner-mindset-academy-salle-de-formation-abeche.jpg</image:loc></image:image>
+    <image:image><image:loc>https://behididonatien-sys.github.io/formation-/photos/winner-mindset-academy-presentation-des-cours.jpg</image:loc></image:image>
+    <image:image><image:loc>https://behididonatien-sys.github.io/formation-/photos/winner-mindset-academy-ndjamena-2026.jpg</image:loc></image:image>
+    <image:image><image:loc>https://behididonatien-sys.github.io/formation-/photos/winner-mindset-academy-maison-des-entrepreneurs-ndjamena-2025.jpg</image:loc></image:image>
+    <image:image><image:loc>https://behididonatien-sys.github.io/formation-/photos/winner-mindset-academy-salon-des-entrepreneurs-ndjamena-2024.jpg</image:loc></image:image>
   </url>
 </urlset>
