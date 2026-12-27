@@ -315,6 +315,15 @@ header.top .brand{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space
 .spktxt strong{display:block;font-size:18px}
 .spktxt .empty{display:block;margin-top:2px}
 .stopb{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);font-size:16px}
+/* Assistant du formateur */
+#asD{border:0;padding:0;margin:auto;width:min(640px,100vw);height:100dvh;max-width:none;max-height:none;background:var(--bg);color:var(--ink);flex-direction:column}#asD[open]{display:flex}#asD::backdrop{background:rgba(0,0,0,.5)}
+@media(min-width:700px){#asD{height:min(780px,92dvh);border-radius:14px}}
+.ash{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#002664;color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;font-size:20px}.ash button{width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:20px;cursor:pointer}
+.asl{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:12px}.asl p{margin:0}.asl>*{flex:none}
+.asa{align-self:flex-start;max-width:94%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;overflow-wrap:anywhere}.asu{align-self:flex-end;max-width:86%;background:#002664;color:#fff;border-radius:14px;padding:10px 14px;overflow-wrap:anywhere;scroll-margin-top:8px}
+.asa .asr{font-weight:700;margin-bottom:6px}.asx{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.asx:empty{display:none}.asx button,.asx a,.asc{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;text-align:start}
+.ass{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.asc{background:var(--surface);border-color:var(--wm-blue)}
+.asf{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line)}.asf input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--muted);border-radius:10px;background:var(--bg);color:var(--ink)}.asf .btn{margin:0;flex:none}
 .fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:15;width:64px;height:64px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 [dir="rtl"] .fab{right:auto;left:18px}
 .module{padding-bottom:110px}
@@ -553,7 +562,7 @@ const INTRO_EN = {
    ============================================================ */
 const META = {"fr":[{"title":"Comprendre Alibaba","sub":"Le parcours d’un achat, Trade Assurance, le vocabulaire"},{"title":"Créer et sécuriser son compte","sub":"Inscription, langue, monnaie, sécurité"},{"title":"Trouver et vérifier un fournisseur","sub":"Recherche, filtres, grille de vérification"},{"title":"Négocier, quantité minimum et échantillon","sub":"Les questions à poser, l’échantillon"},{"title":"Passer la commande et suivre la production","sub":"Commande écrite, suivi, réception"},{"title":"Payer depuis ⟪td⟫le Tchad⟪cm⟫le Cameroun⟪cf⟫la Centrafrique⟪/⟫","sub":"Carte, informations à remplir, preuves"},{"title":"Faire venir la marchandise ⟪td⟫au Tchad⟪cm⟫au Cameroun⟪cf⟫en Centrafrique⟪/⟫","sub":"Transitaire JFI, avion, bateau, CBM"},{"title":"Douane et formalités ⟪td⟫au Tchad⟪cm⟫au Cameroun⟪cf⟫en Centrafrique⟪/⟫","sub":"Documents, gros achats, corridor"},{"title":"Calculer son prix de revient et revendre","sub":"La formule, avion ou bateau, les produits"},{"title":"Éviter les arnaques","sub":"Les pièges connus et les six réflexes"}],"en":[{"title":"Understanding Alibaba","sub":"How a purchase works, Trade Assurance, key words"},{"title":"Create and secure your account","sub":"Sign-up, language, currency, security"},{"title":"Find and check a supplier","sub":"Search, filters, checklist"},{"title":"Negotiate, MOQ and samples","sub":"Questions to ask, the sample"},{"title":"Place the order and follow production","sub":"Written order, follow-up, receipt"},{"title":"Paying from ⟪td⟫Chad⟪cm⟫Cameroon⟪cf⟫the Central African Republic⟪/⟫","sub":"Card, details to fill in, proof"},{"title":"Bringing goods to ⟪td⟫Chad⟪cm⟫Cameroon⟪cf⟫the Central African Republic⟪/⟫","sub":"JFI forwarder, air, sea, CBM"},{"title":"Customs and formalities in ⟪td⟫Chad⟪cm⟫Cameroon⟪cf⟫the Central African Republic⟪/⟫","sub":"Documents, large orders, corridor"},{"title":"Calculate your cost and resell","sub":"The formula, air or sea, products"},{"title":"Avoiding scams","sub":"Known traps and six habits"}],"ar":[{"title":"فهم علي بابا","sub":"مراحل الشراء، ترايد أشورنس، الكلمات المهمة"},{"title":"إنشاء الحساب وتأمينه","sub":"التسجيل، اللغة، العملة، الأمان"},{"title":"إيجاد المورد والتحقق منه","sub":"البحث، المرشحات، جدول التحقق"},{"title":"التفاوض والحد الأدنى والعيّنة","sub":"الأسئلة المهمة، العيّنة"},{"title":"وضع الطلب ومتابعة الإنتاج","sub":"الطلب المكتوب، المتابعة، الاستلام"},{"title":"الدفع من ⟪td⟫تشاد⟪cm⟫الكاميرون⟪cf⟫أفريقيا الوسطى⟪/⟫","sub":"البطاقة، المعلومات، الأدلة"},{"title":"جلب البضاعة إلى ⟪td⟫تشاد⟪cm⟫الكاميرون⟪cf⟫أفريقيا الوسطى⟪/⟫","sub":"وكيل JFI، الطائرة، الباخرة، الحجم"},{"title":"الجمارك والإجراءات في ⟪td⟫تشاد⟪cm⟫الكاميرون⟪cf⟫أفريقيا الوسطى⟪/⟫","sub":"الوثائق، الطلبات الكبيرة، الممر"},{"title":"حساب التكلفة وإعادة البيع","sub":"المعادلة، الطائرة أم الباخرة، المنتجات"},{"title":"تجنّب الاحتيال","sub":"الفخاخ المعروفة وست عادات"}]};
 /* Contenu des modules : chiffré, lisible seulement avec un code d’accès */
-const LOCKED = {"salt": "5UDoKzqOMmFtGOQ40Zukrg==", "iv": "+OZTpukdnASX5kro", "iter": 300000, "ct": "", "f": "videos/data/locked.txt"};
+const LOCKED = {"salt": "5UDoKzqOMmFtGOQ40Zukrg==", "iv": "LswxajyWuMeOCZXo", "iter": 300000, "ct": "", "f": "videos/data/locked.txt"};
 
 /* ============================================================
    TEXTES DE L’INTERFACE
@@ -960,6 +969,69 @@ function applyLang(){
   document.title = u().brand;
   document.getElementById("copy").textContent = {fr:"© 2026 Winner Mindset Academy – Behidi Donatien. Tous droits réservés. Reproduction et copie interdites sans autorisation écrite.",en:"© 2026 Winner Mindset Academy – Behidi Donatien. All rights reserved. No copying or reproduction without written permission.",ar:"© 2026 أكاديمية وينر مايندسيت – بهيدي دوناتيان. جميع الحقوق محفوظة. يُمنع النسخ أو إعادة الإنتاج بدون إذن كتابي."}[L];
 }
+
+/* ASSISTANT DU FORMATEUR, sans IA : cherche dans les réponses préparées (chiffrées avec le cours), puis dans les leçons ouvertes. Marche sans réseau. */
+const AS_STOP=new Set("a ai au aux avec ca ce ces cet cette ceci cela comme comment c d dans de des donc du elle en encore est et etre eu fait faire faut il ils j je l la le les leur lui ma mais fais font cest sa me mes moi mon n ne nos notre nous on ont ou par pas peu peut peux plus pour pourquoi qu quand que quel quelle quelles quels quest qui quoi s sa sans se ses si son sont sur ta te tes toi ton tu un une va vais veut veux vos votre vous y bien bon bonjour merci svp stp dois doit dit dire avoir est-ce the a an of to in on is are do does did i you my your it and or for with what how when why which can could should me we be have has this that at from if not please hello there need take takes get want would الى إلى من في على عن هل ما هو هي هذا هذه كيف متى لماذا اي أي ان أن لا مع او أو ثم انا أنا".split(" "));
+const asNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u0652\u0670]/g,"").replace(/[أإآ\u0622\u0623\u0625]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ـ/g,"").replace(/œ/g,"oe");
+const asTok=s=>asNorm(s).split(/[^a-z0-9\u0621-\u064a]+/).filter(w=>!AS_STOP.has(w)).map(w=>/^[\u0621-\u064a]/.test(w)?w.replace(/^(وال|بال|لل|ال)(?=.{3})/,""):w.length>3?w.replace(/(es|s|x)$/,""):w).filter(w=>w.length>1&&!AS_STOP.has(w));
+function asNear(a,b){ if(a===b) return 1; const m=Math.min(a.length,b.length), M=Math.max(a.length,b.length); if(m<4) return 0; let p=0; while(p<m&&a[p]===b[p]) p++; if(p>=4&&p>=M*.6) return .85;
+  if(m<5||M-m>1) return 0; let i=0,j=0,e=0; while(i<a.length&&j<b.length){ if(a[i]===b[j]){ i++; j++; continue; } if(++e>1) return 0; if(a.length>b.length) i++; else if(b.length>a.length) j++; else if(a[i+1]===b[j]&&a[i]===b[j+1]){ i+=2; j+=2; } else { i++; j++; } } return .8; }
+function asIndex(F){ const D=F.map(f=>({k:asTok(f.k+" "+f.q),h:asTok(f.q),a:asTok(f.a)})), df={}; D.forEach(d=>new Set(d.k).forEach(w=>df[w]=(df[w]||0)+1)); return {F,D,df,n:F.length}; }
+function asScore(X,q,mod){ const T=[...new Set(asTok(q))]; if(!T.length) return []; const best=(L,t)=>{ let m=0,w=t; for(const x of L){ const s=asNear(t,x); if(s>m){ m=s; w=x; if(s===1) break; } } return [m,w]; };
+  const idf=t=>{ let d=X.df[t]||0; if(!d) for(const w in X.df) if(asNear(t,w)) d=Math.max(d,X.df[w]); return d?Math.log(1+X.n/d):Math.log(1+X.n)*1.15; }, W=T.map(idf), tot=W.reduce((a,b)=>a+b,0);
+  return X.D.map((d,i)=>{ let s=0,hit=0,h=0; T.forEach((t,k)=>{ const x=best(d.k,t)[0], y=best(d.a,t)[0]*.4; const v=Math.max(x,y); s+=W[k]*v; if(x) hit++; h+=W[k]*best(d.h,t)[0]; }); const f=X.F[i]; h=.12*h/tot*(1+Math.min(1,T.length/Math.max(1,d.h.length))); return {f,s:s/tot+(hit&&f.m===mod?.06:0),r:s/tot+h+(f.m===mod?.06:0),abs:s,hit}; }).filter(x=>x.hit).sort((a,b)=>b.r-a.r||b.abs-a.abs); }
+/* Réponse sûre si au moins la moitié du sens de la question est couverte */
+function asFind(X,q,mod){ const R=asScore(X,q,mod), b=R[0]; const ok=b&&b.s>=.5&&b.abs>=1.3; return {hit:ok?b.f:null, near:R.filter(x=>x!==(ok?b:null)&&x.s>=.3).slice(0,3).map(x=>x.f)}; }
+const AST={
+ fr:{t:"Assistant du formateur",b:"💬 Poser une question à l’assistant",bs:"Réponse tout de suite, même sans réseau",
+  h:"Posez votre question sur le cours Achat en Chine. Je réponds avec le contenu du cours. Je suis un programme automatique : pour un cas difficile, votre formateur vous répond lui-même.",
+  ph:"Votre question…",send:"Envoyer",x:"Fermer",say:"Écouter",mod:n=>n===11?"Voir le bonus":"Revoir le module "+n,les:n=>"Trouvé dans le module "+n+" :",
+  no:"Je n’ai pas trouvé la réponse dans le cours. Essayez avec d’autres mots, ou demandez au formateur.",nr:"Vouliez-vous dire :",ask:"Demander au formateur",
+  quiz:"C’est une question du quiz : je ne donne pas la réponse. Relisez la leçon, elle s’y trouve.",wa:q=>"Bonjour, je suis le cours Achat en Chine. Ma question : "+q},
+ en:{t:"Trainer’s assistant",b:"💬 Ask the assistant a question",bs:"Instant answer, even without network",
+  h:"Ask your question about the Buying from China course. I answer from the course content. I am an automatic program: for a difficult case, your trainer answers you personally.",
+  ph:"Your question…",send:"Send",x:"Close",say:"Listen",mod:n=>n===11?"See the bonus":"Review module "+n,les:n=>"Found in module "+n+":",
+  no:"I did not find the answer in the course. Try other words, or ask the trainer.",nr:"Did you mean:",ask:"Ask the trainer",
+  quiz:"This is a quiz question: I do not give the answer. Reread the lesson, it is there.",wa:q=>"Hello, I am taking the Buying from China course. My question: "+q},
+ ar:{t:"مساعد المدرب",b:"💬 اطرح سؤالًا على المساعد",bs:"جواب فوري حتى دون شبكة",
+  h:"اطرح سؤالك عن دورة الشراء من الصين. أجيب من محتوى الدورة. أنا برنامج آلي: وفي الحالات الصعبة يجيبك مدربك بنفسه.",
+  ph:"سؤالك…",send:"إرسال",x:"إغلاق",say:"استماع",mod:n=>n===11?"شاهد الهدية":"راجع الوحدة "+n,les:n=>"وجدته في الوحدة "+n+":",
+  no:"لم أجد الجواب في الدورة. جرّب كلمات أخرى أو اسأل المدرب.",nr:"هل تقصد:",ask:"اسأل المدرب",
+  quiz:"هذا سؤال من الاختبار: لا أعطي الجواب. أعد قراءة الدرس، ستجده فيه.",wa:q=>"السلام عليكم، أتابع دورة الشراء من الصين. سؤالي: "+q}
+};
+const asT=()=>AST[state.uilang]||AST.fr, asHas=()=>!!(UNLOCKED&&UNLOCKED.faq);
+const asBtn=n=>asHas()?`<button class="space asb" data-as="${n||0}"><span class="t">${asT().b}</span><span class="s">${asT().bs}</span></button>`:"";
+let _asX=null,_asXk="",_asM=0,_asLog=[];
+function asData(){ const k=(state.uilang||"fr")+cty()+LOCKED.iv; if(_asXk!==k){ const F=locDeep(UNLOCKED.faq[state.uilang]||UNLOCKED.faq.fr);
+   const Q=[]; mods().forEach((m,i)=>m.quiz.forEach(q=>{ [q,q.v].forEach(z=>z&&Q.push({m:i+1,x:asNorm(z.q).trim(),t:asTok(z.q)})); }));
+   (synData()?.quiz||[]).forEach(q=>Q.push({m:0,x:asNorm(q.q).trim(),t:asTok(q.q)})); _asX=asIndex(F); _asX.Q=Q; _asXk=k; _asLog=[]; } return _asX; }
+/* Passages des leçons déjà ouvertes seulement */
+function asPass(q){ const T=[...new Set(asTok(q))]; if(!T.length) return null; const P=[], d=document.createElement("div");
+  mods().forEach((m,i)=>{ if(!isOpen(i)&&!isPassed(i)) return; d.innerHTML=m.html; d.querySelectorAll("p,li,tr,blockquote").forEach(e=>{ if(e.parentElement.closest("p,li,tr,blockquote")||e.closest(".exercise")) return; const t=(e.tagName==="TR"?[...e.children].map(c=>c.textContent.trim()).join(" · "):e.textContent).replace(/\s+/g," ").trim(); if(t.length>30&&t.length<700) P.push({m:i+1,t,k:asTok(t)}); }); });
+  const n=P.length; if(!n) return null; const W=T.map(t=>{ const c=P.filter(p=>p.k.some(x=>asNear(t,x))).length; return c?Math.log(1+n/c):0; });
+  if(W.some(w=>!w)&&T.length<3) return null; let b=null; P.forEach(p=>{ let s=0,h=0; T.forEach((t,j)=>{ const v=Math.max(0,...p.k.map(x=>asNear(t,x))); if(v) h++; s+=W[j]*v; }); s=h/T.length*s; if(!b||s>b.s) b={s,h,p}; });
+  return b && b.h/T.length>=.7 && b.s>=3 ? b.p : null; }
+const asSame=(X,q)=>{ const t=asTok(q), n=asNorm(q).trim(), e=X.Q.find(z=>z.x===n); if(e) return e; if(t.length<4) return null; const c=(a,b)=>a.filter(x=>b.some(y=>asNear(x,y))).length/a.length; return X.Q.find(z=>z.t.length>3&&c(t,z.t)>=.85&&c(z.t,t)>=.75)||null; };
+function asReply(q){ const X=asData(), T=asT(), ex=X.F.find(f=>asNorm(f.q)===asNorm(q)), z=!ex&&asSame(X,q); if(z) return {a:T.quiz,m:z.m,q};
+  const r=ex?{hit:ex,near:[]}:asFind(X,q,_asM); if(r.hit) return {a:r.hit.a,h:r.hit.q,m:r.hit.m,near:r.near.slice(0,2).map(f=>f.q),q};
+  const p=asPass(q); if(p) return {a:p.t,h:T.les(p.m),m:p.m,near:r.near.map(f=>f.q),q}; return {a:T.no,no:1,near:r.near.map(f=>f.q),q}; }
+function asClose(){ const d=document.getElementById("asD"); if(d){ stopSpeech(); document.body.append(document.getElementById("toast")); try{ d.close(); }catch(e){} d.remove(); } }
+function asOpen(n){ if(!asHas()) return; _asM=n; asClose(); stopSpeech(); setTts("idle"); const X=asData(), T=asT(), d=document.createElement("dialog"); d.id="asD"; d.setAttribute("aria-label",T.t);
+  d.innerHTML=`<div class="ash"><strong>${T.t}</strong><button type="button" data-asx aria-label="${T.x}">✕</button></div><div class="asl" aria-live="polite"></div><form class="asf"><input id="asQ" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="${T.ph}" placeholder="${T.ph}"><button class="btn">${T.send}</button></form>`;
+  document.body.append(d); d.append(document.getElementById("toast")); if(d.showModal) d.showModal(); else d.setAttribute("open",""); d.focus();
+  const S=X.F.filter(f=>f.m===n); const more=X.F.filter(f=>[1,3,6,7,9].includes(f.m)&&f.m!==n); d._s=(S.length?S:[X.F[0],X.F.find(f=>f.m===3),X.F.find(f=>f.m===6),X.F.find(f=>f.m===7),X.F.find(f=>f.m===9)]).concat(S.length&&S.length<3?more.slice(0,2):[]).slice(0,5).map(f=>f.q);
+  asDraw(); history.pushState({as:1},"");
+  d.addEventListener("cancel",e=>{ e.preventDefault(); history.back(); });
+  d.querySelector("form").onsubmit=e=>{ e.preventDefault(); const i=d.querySelector("#asQ"), q=i.value.trim(); if(!q) return; i.value=""; asSend(q); };
+  d.addEventListener("click",e=>{ const b=e.target.closest("button,a"); if(!b) return; if("asx" in b.dataset) return history.back(); if(b.dataset.asq) return asSend(b.dataset.asq); if(b.dataset.assay) return speakText(_asLog[+b.dataset.assay].a);
+    if(b.dataset.asgo){ const n=+b.dataset.asgo; history.back(); setTimeout(()=>go(n===11?"bonus":"module-"+n),60); } }); }
+function asSend(q){ _asLog.push(asReply(q)); if(_asLog.length>30) _asLog.shift(); stopSpeech(); asDraw(); }
+function asDraw(){ const d=document.getElementById("asD"); if(!d) return; const T=asT(), l=d.querySelector(".asl"), chip=q=>`<button type="button" class="asc" data-asq="${esc(q)}">${esc(q)}</button>`, cur="module-"+_asM;
+  l.innerHTML=`<div class="asa"><p>${T.h}</p></div>`+(_asLog.length?"":`<div class="ass">${d._s.map(chip).join("")}</div>`)+_asLog.map((r,i)=>{ const last=i===_asLog.length-1;
+    return `<div class="asu">${esc(r.q)}</div><div class="asa">${r.h&&asNorm(r.h)!==asNorm(r.q)?`<p class="asr">${esc(r.h)}</p>`:""}<p>${esc(r.a)}</p><div class="asx">${TTS_OK&&!r.no?`<button type="button" data-assay="${i}">🔊 ${T.say}</button>`:""}${r.m&&(r.m!==_asM||r.m===11)&&(r.m===11?synOpen():isOpen(r.m-1)||isPassed(r.m-1))?`<button type="button" data-asgo="${r.m}">📖 ${T.mod(r.m)}</button>`:""}<a href="${CONFIG.prive}?text=${encodeURIComponent(T.wa(r.q))}" target="_blank" rel="noopener">🟢 ${T.ask}</a></div></div>${last&&r.near&&r.near.length?`<div class="ass"><p>${T.nr}</p>${r.near.map(chip).join("")}</div>`:""}`; }).join("");
+  const u=l.querySelectorAll(".asu"); if(u.length) u[u.length-1].scrollIntoView({block:"start"}); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-as]"); if(b) asOpen(+b.dataset.as); });
+window.addEventListener("popstate",asClose);
 
 /* Lecture à voix haute */
 const TTS_OK = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
@@ -1529,6 +1601,7 @@ function renderHome(){
   ${UNLOCKED ? offBtn("chine") : ""}
   ${csgLink()}
   <a class="space simlink" href="simulateur.html"><span class="t">${ot().sim}</span><span class="s">${ot().simS}</span></a>
+  ${asBtn(0)}
   <div class="startbox"><h2>${R().startTitle}</h2><p>${R().startSub}</p></div>
   ${state.uilang!=="ar"||true ? `<button class="space" data-go="intro" onclick="setTimeout(()=>{const v=document.getElementById('videos'); if(v) v.scrollIntoView();},400)"><span class="t">🎬 ${({fr:"Les vidéos du formateur",en:"The trainer’s videos",ar:"فيديوهات المدرب"})[state.uilang]||"Les vidéos du formateur"}</span><span class="s">${({fr:"6 vidéos pas à pas : Alibaba.com, recherche, négociation, paiement",en:"6 step-by-step videos (in French)",ar:"6 فيديوهات خطوة بخطوة (بالفرنسية)"})[state.uilang]||""}</span></button>` : ""}
   <button class="space acadcard" data-go="academie"><img src="${CERT_LOGO}" alt=""><span><span class="t">${(ACAD[state.uilang]||ACAD.fr).card}</span><span class="s">${(ACAD[state.uilang]||ACAD.fr).cardSub}</span></span></button>
@@ -1607,6 +1680,7 @@ function renderModule(i){
     <div class="lesson">${m.html}</div>
     ${i===6 ? fwdBlock()+trImgBlock() : ""}
     ${MODVID[i] ? `<h2 class="noprint">🎬 ${({fr:"En vidéo",en:"On video",ar:"بالفيديو"})[state.uilang]||"En vidéo"}</h2>`+modVids(i) : ""}
+    <div class="noprint">${asBtn(i+1)}</div>
     <div class="actions noprint">${askLink(i+1, U.askModule, "btn ghost", false)}</div>
     <section class="quiz noprint" aria-labelledby="qz">
       <h2 id="qz">${U.quizTitle(i+1)}</h2>
