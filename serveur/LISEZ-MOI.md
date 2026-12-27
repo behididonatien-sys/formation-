@@ -15,3 +15,12 @@ Le jour de la mise en service :
 - FR : Vous suivez le cours de votre formateur, et vous avez en plus un assistant qui répond à vos questions, même la nuit. Pour les cas difficiles, le formateur vous répond lui-même.
 - EN : You follow your trainer's course, and you also have an assistant that answers your questions, even at night. For difficult cases, the trainer answers you himself.
 - AR (à relire) : أنت تتابع دورة مدرّبك، ومعك أيضًا مساعد يجيب عن أسئلتك حتى في الليل. وفي الحالات الصعبة يجيبك المدرب بنفسه.
+
+# Relais Gemini (gratuit, pas encore en service)
+
+`gemini-worker.js` : quand l'assistant du cours est bloqué, Gemini continue. Fermé pour Protection de l'enfance et VBG, et pour les questions sensibles des autres cours. 10 questions par jour et par apprenant (limite approximative).
+
+1. Google AI Studio : créer une clé API, sans activer la facturation (aucun coût possible).
+2. Cloudflare : compte gratuit, créer un Worker, coller `gemini-worker.js`.
+3. Ajouter la clé comme secret, sous le nom `GEMINI_API_KEY`. Jamais sur GitHub ni dans une discussion.
+4. Mettre l'adresse du Worker dans `GEMINI_URL` (`index.html`).
