@@ -18,7 +18,7 @@ Le jour de la mise en service :
 
 # Relais Gemini (gratuit, pas encore en service)
 
-`gemini-worker.js` : quand l'assistant du cours est bloqué, Gemini continue. Fermé pour Protection de l'enfance et VBG, et pour les questions sensibles des autres cours. 10 questions par jour et par apprenant (limite approximative).
+`gemini-worker.js` : quand l'assistant du cours est bloqué, Gemini continue, seulement avec les passages des leçons déjà ouvertes. Ouvert aux 15 cours. Un récit personnel n'est pas envoyé : il va au formateur (le filtre peut rater des cas ; pour Protection de l'enfance et VBG, préférer une clé payante). 10 questions par jour et par apprenant (limite approximative).
 
 1. Google AI Studio : créer une clé API, sans activer la facturation (aucun coût possible).
 2. Cloudflare : compte gratuit, créer un Worker, coller `gemini-worker.js`.
