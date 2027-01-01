@@ -12,7 +12,8 @@ async function firstCache(req,name,key){
 }
 async function page(req,url){
   const c=await caches.open(SHELL), key=/\/$|index\.html$/.test(url.pathname)?new URL("./",self.registration.scope).href:url.origin+url.pathname;
-  const net=fetch(req).then(r=>{ if(r.ok) c.put(key,r.clone()).catch(()=>{}); return r; });
+  /* no-cache : le navigateur redemande toujours à GitHub s'il y a une nouvelle version (sinon il garde l'ancienne 10 minutes) */
+  const net=fetch(url.origin+url.pathname+url.search,{cache:"no-cache",credentials:"same-origin"}).then(r=>{ if(r.redirected) return Response.redirect(r.url); if(r.ok) c.put(key,r.clone()).catch(()=>{}); return r; });
   try{ return await Promise.race([net,new Promise((_,ko)=>setTimeout(()=>ko(new Error("lent")),4000))]); }
   catch(e){ net.catch(()=>{}); return (await c.match(key)) || net; }
 }

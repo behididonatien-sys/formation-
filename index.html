@@ -1070,7 +1070,7 @@ const gemOK=r=>GEM_ON && !!r.g && !r.per && !!(r.p&&r.p.length);
 async function gemAsk(r){ if(r.gb) return; if(!state.gemOui&&!gemAuto(r.q,_asC)){ r.gc=1; return asDraw(1); } const T=asT(); if(navigator.onLine===false) return toast(T.go); r.gc=0; r.gx=""; r.gb=1; asDraw(1);
   const d=new Date().toLocaleDateString("sv"), J=state.gemJ&&state.gemJ.d===d?state.gemJ:{d,n:0};
   if(J.n>=GEM_JOUR) r.gx=T.gme.limit;
-  else try{ const a=await withTimeout(gemCall(_asC,r.q,r.p,state.uilang||"fr"),45000); if(!a) r.gx=T.gme.x; else { if(/HORS_?COURS/i.test(a)) r.gx=T.gme.hors; else r.gt=a.slice(0,2500); J.n++; state.gemJ=J; save(); } }
+  else try{ const call=()=>withTimeout(gemCall(_asC,r.q,r.p,state.uilang||"fr"),45000), a=await call().catch(e=>{ if(navigator.onLine===false||/timeout/i.test(e&&e.message)) throw e; return new Promise(k=>setTimeout(k,1500)).then(call); }); if(!a) r.gx=T.gme.x; else { if(/HORS_?COURS/i.test(a)) r.gx=T.gme.hors; else r.gt=a.slice(0,2500); J.n++; state.gemJ=J; save(); } }
   catch(e){ r.gx=T.gme.x; console.warn("assistant",(e&&(e.code||e.message))||e); }
   r.gb=0; asDraw(1); }
 const gemHtml=(r,i,T)=>!gemOK(r)?"":r.gt?`<div class="asg" dir="auto">${r.gt.split(/\n+/).map(x=>`<p>${esc(x)}</p>`).join("")}<p class="asn">${T.gmt}</p></div>`:r.gb?`<p class="asn">✨ ${T.gmw}</p>`:r.gc?`<div class="asg"><p>${T.gmc}</p><div class="asx"><button type="button" data-gemy="${i}">${T.gmy}</button><button type="button" data-gemn="${i}">${T.gmn}</button></div></div>`:r.gx?`<p class="asn">${esc(r.gx)}</p>`:"";
