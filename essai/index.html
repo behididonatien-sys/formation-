@@ -1007,7 +1007,7 @@ function asSecFind(X,q,mh=.5){ const T=[...new Set(asTok(q))]; if(!T.length||/^(
     let r=v/tot+.15*ti/tot*(T.length/Math.max(T.length,s.th.length)); if(def&&hit) r+=(/qu.?est|c.?est quoi|defini|de quoi parle/.test(asNorm(s.h))?.14:s.top?.1:0); if(/^(introduction|conclusion|exemple|cas )/.test(asNorm(s.h))) r-=.12; return {s,v:v/tot,r,hit:hit/T.length}; }).filter(x=>x.hit>=mh).sort((a,b)=>b.r-a.r); }
 const asSecOK=x=>x&&x.v>=.38;
 const AST={
- fr:{t:"Assistant du formateur",b:"💬 Poser une question à l’assistant",bs:"Réponse tout de suite, même sans réseau",
+ fr:{t:"Assistant du formateur",b:"💬 Poser une question à l’assistant",bs:"Réponse tout de suite, même sans réseau",pr:"Vous suivez le cours de votre formateur, et vous avez en plus un assistant qui répond à vos questions, même la nuit. Pour les cas difficiles, le formateur vous répond lui-même.",
   h:t=>"Posez votre question sur le cours « "+t+" ». Je réponds avec le contenu du cours. Je suis un programme automatique : pour un cas difficile, votre formateur vous répond lui-même.",
   ph:"Votre question…",send:"Envoyer",x:"Fermer",say:"Écouter",mod:n=>n===11?"Voir le bonus":"Revoir le module "+n,
   no:"Je n’ai pas trouvé la réponse dans le cours. Essayez avec d’autres mots, ou demandez au formateur.",nr:"Vouliez-vous dire :",ask:"Demander au formateur",
@@ -1015,7 +1015,7 @@ const AST={
   lk:(h,n)=>"La réponse est dans le module "+n+" (« "+h+" »). Il s’ouvre quand vous réussissez les modules d’avant.",
   quiz:"C’est une question du quiz : je ne donne pas la réponse. Relisez la leçon, elle s’y trouve.",wa:(q,t)=>"Bonjour, je suis le cours « "+t+" ». Ma question : "+q,frn:"",ann:"Voir les annexes",suite:"Lire dans la leçon",
   ca:"Si cela vous arrive, à vous ou à un proche, vous n’êtes pas seul et ce n’est pas votre faute. Je suis un programme, je ne peux pas vous protéger : parlez maintenant à une personne de confiance.\n\nEn danger immédiat, allez dans un lieu sûr et prévenez la police, la gendarmerie ou un centre de santé. Après un viol, allez au centre de santé tout de suite, si possible dans les 72 heures : certains soins ne marchent que dans ce délai. Si vous pensez à mourir, ne restez pas seul et allez au centre de santé le plus proche."},
- en:{t:"Trainer’s assistant",b:"💬 Ask the assistant a question",bs:"Instant answer, even without network",
+ en:{t:"Trainer’s assistant",b:"💬 Ask the assistant a question",bs:"Instant answer, even without network",pr:"You follow your trainer’s course, and you also have an assistant that answers your questions, even at night. For difficult cases, the trainer answers you himself.",
   h:t=>"Ask your question about the course “"+t+"”. I answer from the course content. I am an automatic program: for a difficult case, your trainer answers you personally.",
   ph:"Your question…",send:"Send",x:"Close",say:"Listen",mod:n=>n===11?"See the bonus":"Review module "+n,
   no:"I did not find the answer in the course. Try other words, or ask the trainer.",nr:"Did you mean:",ask:"Ask the trainer",
@@ -1023,7 +1023,7 @@ const AST={
   lk:(h,n)=>"The answer is in module "+n+" (“"+h+"”). It opens when you pass the modules before it.",
   quiz:"This is a quiz question: I do not give the answer. Reread the lesson, it is there.",wa:(q,t)=>"Hello, I am taking the course “"+t+"”. My question: "+q,frn:" This course is in French: write your question in French.",ann:"See the annexes",suite:"Read in the lesson",
   ca:"If this is happening to you or someone close, you are not alone and it is not your fault. I am a program and cannot protect you: talk now to someone you trust.\n\nIn immediate danger, go to a safe place and alert the police or a health centre. After a rape, go to a health centre right away, within 72 hours if possible: some treatments only work in that time. If you are thinking of dying, do not stay alone and go to the nearest health centre."},
- ar:{t:"مساعد المدرب",b:"💬 اطرح سؤالًا على المساعد",bs:"جواب فوري حتى دون شبكة",
+ ar:{t:"مساعد المدرب",b:"💬 اطرح سؤالًا على المساعد",bs:"جواب فوري حتى دون شبكة",pr:"أنت تتابع دورة مدرّبك، ومعك أيضًا مساعد يجيب عن أسئلتك حتى في الليل. وفي الحالات الصعبة يجيبك المدرب بنفسه.",
   h:t=>"اطرح سؤالك عن دورة « "+t+" ». أجيب من محتوى الدورة. أنا برنامج آلي: وفي الحالات الصعبة يجيبك مدربك بنفسه.",
   ph:"سؤالك…",send:"إرسال",x:"إغلاق",say:"استماع",mod:n=>n===11?"شاهد الهدية":"راجع الوحدة "+n,
   no:"لم أجد الجواب في الدورة. جرّب كلمات أخرى أو اسأل المدرب.",nr:"هل تقصد:",ask:"اسأل المدرب",
@@ -1033,7 +1033,7 @@ const AST={
   ca:"إذا كان هذا يحدث لك أو لشخص قريب منك فأنت لست وحدك وليس ذنبك. أنا برنامج ولا أستطيع حمايتك: تحدّث الآن مع شخص تثق به.\n\nعند الخطر المباشر اذهب إلى مكان آمن وأبلغ الشرطة أو مركزًا صحيًا. بعد الاغتصاب اذهب إلى المركز الصحي فورًا، خلال 72 ساعة إن أمكن: بعض العلاجات لا تنفع إلا في هذه المدة. إذا كنت تفكر في الموت فلا تبق وحدك واذهب إلى أقرب مركز صحي."}
 };
 const asT=()=>AST[state.uilang]||AST.fr, asHas=c=>c==="chine"?!!(UNLOCKED&&UNLOCKED.faq):!!CUNL[c];
-const asBtn=(c,n)=>asHas(c)?`<button class="space asb" data-as="${n||0}" data-asc="${c}"><span class="t">${asT().b}</span><span class="s">${asT().bs}</span></button>`:"";
+const asBtn=(c,n)=>asHas(c)?`<button class="space asb" data-as="${n||0}" data-asc="${c}"><span class="t">${asT().b}</span><span class="s">${n?asT().bs:asT().pr}</span></button>`:"";
 let _asX=null,_asXk="",_asM=0,_asC="chine",_asLog=[];
 const asTitle=c=>c==="chine"?u().course:ctitle(c), asTxt=h=>{ const d=document.createElement("div"); d.innerHTML=h; return d.textContent; };
 const asOpenM=(c,m)=>m==="annex"||(c==="chine"?(m===11?synOpen():isOpen(m-1)||isPassed(m-1)):cIsOpen(c,m-1)||cIsDone(c,m-1));

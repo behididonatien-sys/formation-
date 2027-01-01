@@ -16,9 +16,9 @@ Le jour de la mise en service :
 - EN : You follow your trainer's course, and you also have an assistant that answers your questions, even at night. For difficult cases, the trainer answers you himself.
 - AR (à relire) : أنت تتابع دورة مدرّبك، ومعك أيضًا مساعد يجيب عن أسئلتك حتى في الليل. وفي الحالات الصعبة يجيبك المدرب بنفسه.
 
-# Gemini par Firebase AI Logic (copie d'essai, 01/01/2027)
+# Gemini par Firebase AI Logic (application principale et copie d'essai, 01/01/2027)
 
-Plus besoin de Cloudflare. `essai/index.html` appelle Gemini par Firebase (projet winner-mindset-academy, forfait Spark), protégé par App Check (clé de site reCAPTCHA Enterprise `AC_KEY`, publique). Pour éteindre : `GEM_ON=false`. La limite de 10 questions par jour est comptée sur le téléphone. L'application principale n'est pas branchée.
+Plus besoin de Cloudflare. `index.html` et `essai/index.html` appellent Gemini par Firebase (projet winner-mindset-academy, forfait Spark), protégé par App Check (clé de site reCAPTCHA Enterprise `AC_KEY`, publique). Pour éteindre : `GEM_ON=false`. La limite de 10 questions par jour est comptée sur le téléphone.
 
 # Relais Gemini par Cloudflare (ancienne solution, non utilisée)
 
